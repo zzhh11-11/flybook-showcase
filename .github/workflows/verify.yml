@@ -13,8 +13,8 @@ jobs:
   config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests
@@ -27,8 +27,8 @@ jobs:
       run:
         working-directory: services
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -41,8 +41,8 @@ jobs:
       run:
         working-directory: web/app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -50,4 +50,64 @@ jobs:
       - run: npm ci --legacy-peer-deps
       - run: npm test
       - run: npm run build
-      - run: npm run test:demo -- --list
+
+  playwright:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      COMPOSE_FILE: infra/docker-compose/compose.yaml
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/app/package-lock.json
+      - name: Install Playwright and Chromium
+        working-directory: web/app
+        run: |
+          npm ci --legacy-peer-deps
+          npx playwright install --with-deps --only-shell chromium
+      - name: Start the booking stack
+        run: |
+          python3 flybook.py init
+          docker compose --env-file .env up --build -d --wait --wait-timeout 900 frontend backend
+      - name: Wait for route data and confirm availability
+        timeout-minutes: 8
+        run: |
+          # Container health precedes the asynchronous generation of return and other routes.
+          until docker compose --env-file .env logs --no-color backend | grep -F 'Flight data preloading completed' >/dev/null; do
+            sleep 5
+          done
+          python3 flybook.py probe
+      - name: Run visitor tests against the live site
+        id: visitor-tests
+        working-directory: web/app
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/playwright.json
+        run: npm run test:demo -- --reporter=list,json
+      - name: Check test coverage and publish counts
+        if: always() && steps.visitor-tests.outcome != 'skipped'
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          report = Path(os.environ["RUNNER_TEMP"]) / "playwright.json"
+          if not report.is_file():
+              raise SystemExit("No Playwright results were produced.")
+          stats = json.loads(report.read_text())["stats"]
+          counts = {key: stats[key] for key in ("expected", "unexpected", "skipped", "flaky")}
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              print("### Playwright · Chromium", file=summary)
+              for key, value in counts.items():
+                  print(f"- {key} = {value}", file=summary)
+          if counts["expected"] < 16 or any(counts[k] for k in ("unexpected", "skipped", "flaky")):
+              raise SystemExit("Require all 16 visitor tests to pass without skips or retries.")
+          PY
+      - name: Show service status on failure
+        if: failure() && hashFiles('.env') != ''
+        run: docker compose --env-file .env ps -a --format 'table {{.Service}} {{.State}} {{.Health}}'
+      - name: Remove the ephemeral test stack
+        if: always() && hashFiles('.env') != ''
+        run: docker compose --env-file .env down --volumes --remove-orphans
