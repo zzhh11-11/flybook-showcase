@@ -1,0 +1,834 @@
+server:
+  port: 8082
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,application/javascript,text/css
+    min-response-size: 1024
+  tomcat:
+    threads:
+      # ── 内存缩减（云服务器部署优化）────────────────────────────────────
+      # 每个工作线程 ~1MB 栈：max 600 峰值可占 600MB，min-spare 50 常驻 50MB。
+      # 2-4 核云服务器上 CPU 饱和远早于 200 个业务线程打满（线程主要在等 DB/IO），
+      # 网关侧另有 RATE_LIMIT_DEFAULT=300 req/s 限流兜底；超出部分排队（accept-count 200）。
+      # 测试资源（src/test/resources/application.yml）用 400/50，MockMvc 不受线程数影响。
+      max: 200
+      min-spare: 10
+    max-connections: 10000
+    accept-count: 200
+    connection-timeout: 20000
+    # ── keep-alive 必须长于上游连接池的空闲回收时间 ────────────────────
+    # Tomcat 默认 keep-alive-timeout 仅 20s，而 api-gateway 的
+    # spring.cloud.gateway.httpclient.pool.max-idle-time 是 60s：
+    # 网关会把「后端已悄悄关闭」的连接当成活连接复用，React 侧抛
+    # PrematureCloseException，客户端收到 500（实测 21s 空闲后必现）。
+    # 这里把后端 keep-alive 抬到 90s，网关侧回收设为 30s，形成
+    # 「网关先回收、后端后关闭」的安全顺序。
+    keep-alive-timeout: 90s
+    # 默认 100 个请求就断连，会加剧连接抖动；与 nginx 的
+    # keepalive_requests 1000 对齐。
+    max-keep-alive-requests: 10000
+
+# Default to dev profile locally. Override via SPRING_PROFILES_ACTIVE env var
+# (e.g. docker-compose.prod.yml sets it to "prod") or via --spring.profiles.active.
+
+# gRPC server runs on a separate port to avoid conflicts with HTTP
+grpc:
+  server:
+    port: 9090
+  # SECURITY: gRPC authentication shared secret.
+  # Set via GRPC_SHARED_SECRET environment variable.
+  # No default value — gRPC calls will be DENIED if not configured.
+  # To disable auth for local dev: set GRPC_DISABLE_AUTH=true
+  shared-secret: ${GRPC_SHARED_SECRET:}
+
+spring:
+  application:
+    name: flight-booking
+  profiles:
+    active: dev
+  # ── 定时任务线程池 ────────────────────────────────────────────────────
+  # 默认 TaskScheduler 只有 1 个线程：所有 @Scheduled 串行执行。数据清理
+  # （FlightDataSustainabilityService.scheduledCleanup）单轮实测 497 秒，
+  # 冷启动追平积压时单轮可达数小时，期间 outbox 发布（500ms 轮询）、
+  # 超时订单取消（5 分钟）、候补清理（1 分钟）等全部被阻塞。
+  # 4 个线程：1 个被长任务长期占用后仍有 3 个可用；各任务本身都靠
+  # Redisson 分布式锁做多实例互斥，并发执行是安全的。
+  task:
+    scheduling:
+      pool:
+        size: ${SCHEDULING_POOL_SIZE:4}
+      thread-name-prefix: scheduling-
+  # ===== Database Configuration =====
+  datasource:
+    url: jdbc:mysql://localhost:3307/flight_booking?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # Override via environment variables DB_USERNAME / DB_PASSWORD
+    # SECURITY: No default values — startup will fail if they are missing.
+    # For local dev, set DB_USERNAME and DB_PASSWORD in your .env file.
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    # ===== HikariCP Connection Pool Configuration =====
+    hikari:
+      # ── 内存缩减（云服务器部署优化）────────────────────────────────────
+      # 不变量：maximum-pool-size + 预留 <= MySQL max_connections。
+      # 实测 MySQL max_connections = 151，为管理账号 / mysqld-exporter /
+      # event_scheduler / 监控预留 31，故池上限取 50。
+      #
+      # 历史沿革：V7 100 → v9 spec 250（发现超过 MySQL 151 后压回 120）。
+      # 实测 Max_used_connections = 33 —— 120 超配约 4 倍，且每个空闲连接
+      # 在 JVM 侧（~2-4MB 缓冲）与 MySQL 侧（thread_stack 1MB + 连接缓冲）
+      # 同时占内存。min-idle 30→10：启动即建 30 连接改为 10（initialize-at-startup）。
+      # 与 src/test/resources/application.yml 保持一致（50/10）——
+      # 即全部约 978 个测试一直在验证的正是这套缩减后参数。
+      maximum-pool-size: 50
+      # Minimum idle connections maintained when pool is not at capacity
+      minimum-idle: 10
+      # SubTask 9.5: 启动时预热连接池，避免冷启动高并发竞争
+      # HikariCP 5.0+ 支持启动时立即创建 minimum-idle 个连接，避免前 N 个请求因懒加载超时失败
+      initialize-at-startup: true
+      # Maximum idle time (ms) before releasing idle connections
+      # Default: 600000 (10 min). Set shorter for high-rotation environments.
+      idle-timeout: 300000
+      # Maximum wait time (ms) to obtain a connection from the pool
+      # Lower values fail-fast under load; higher values cause request queuing.
+      connection-timeout: 30000
+      # Maximum lifetime (ms) of connections. Set shorter than MySQL wait_timeout.
+      # Recommended: 30 min (1800000 ms) or less. Include buffer for connection reuse.
+      max-lifetime: 1800000
+      # Keepalive ping to prevent DB from closing idle connections (ms).
+      # Must be less than MySQL wait_timeout. Disabled when set to 0.
+      keepalive-time: 300000
+      # Validation timeout for connection tests (ms).
+      validation-timeout: 5000
+      # Leak detection threshold (ms). Traces connection leaks when not returned.
+      # Set to 0 to disable. Enable for development, tune for production.
+      leak-detection-threshold: 60000
+      # Connection test query. Optional but recommended for Pg/Bsql compatibility.
+      # For MySQL, set to empty (driver is reliable) unless using proxysql/lb.
+      connection-test-query: ""
+      # Task 11 perf fix: READ_COMMITTED enables optimistic-lock retries to see
+      # the latest committed version. Under MySQL's default REPEATABLE-READ,
+      # the retry loop in InventoryService.tryDeduct() / decrementSeatSummary()
+      # reads a stale snapshot (version never advances) so all 3 retries fail
+      # with the same outdated version, producing HTTP 400 "座位已被抢购" for
+      # ~95% of concurrent create-order requests. READ_COMMITTED is the
+      # standard isolation level for OLTP optimistic-lock workloads (Postgres
+      # and Oracle default to it).
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      pool-name: FlightHikariCP
+  # ===== Mail (SMTP) Configuration =====
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: 587
+    # SECURITY: Mail credentials must be set via environment variables.
+    # No default values — mail service will fail if not configured.
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+  # ===== Redis Configuration =====
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 3000ms
+      connect-timeout: 3000ms
+    # DEPLOY: 部署版不部署 Elasticsearch 容器。仅设 flight.search.es-enabled=false
+    # 是不够的——Spring Data ES 的 @EnableElasticsearchRepositories 是自动配置导入的，
+    # FlightSearchRepository 仍会被实例化，而 SimpleElasticsearchRepository 构造函数
+    # 会立刻打 ES 的 _index exists 接口，连不上就抛 BeanInstantiationException，
+    # 导致整个 Spring 上下文启动失败（实测容器反复重启）。这里用同一个开关把
+    # Repository 自动配置也一起关掉，之后 FlightService / FlightSearchSyncService
+    # 的 @Autowired(required = false) 字段为 null，走既有的判空降级分支。
+    # 原版（有 ES）保持 true，行为不变。
+    elasticsearch:
+      repositories:
+        enabled: ${FLIGHT_SEARCH_ES_ENABLED:true}
+  # ===== Flyway Configuration =====
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: false
+  # ===== OAuth2 / Security Configuration =====
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:}
+            client-secret: ${GITHUB_CLIENT_SECRET:}
+            scope: user:email
+  # ===== RabbitMQ Configuration =====
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    # SECURITY: RabbitMQ credentials must be set via environment variables.
+    # No default values — connection will fail if they are missing.
+    username: ${RABBITMQ_USERNAME:}
+    password: ${RABBITMQ_PASSWORD:}
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+          multiplier: 2.0
+        # 消费失败的消息不重新入队，直接进入 DLQ
+        default-requeue-rejected: false
+        # RabbitMQ 未连接时不影响应用启动（fallback）
+        auto-startup: ${RABBITMQ_AUTO_STARTUP:true}
+        concurrency: 2
+        max-concurrency: 5
+    template:
+      retry:
+        enabled: true
+        max-attempts: 3
+        initial-interval: 500ms
+  # ===== Elasticsearch Configuration =====
+  elasticsearch:
+    uris: ${ES_URIS:http://localhost:9200}
+    connection-timeout: 5s
+    socket-timeout: 30s
+  # ===== MVC / Web Configuration =====
+  # 修复 BUG-002：默认情况下 Spring Boot 在找不到 handler 时会回退到静态资源处理，
+  # 若仍未命中则返回默认 404 页面，绕过 GlobalExceptionHandler，导致前端拿到
+  # 无法解析的错误响应。开启 throw-exception-if-no-handler-found 后，
+  # NoHandlerFoundException 会被 GlobalExceptionHandler.handleNoHandlerFound 捕获，
+  # 返回结构化的 Result{code:404, message:"请求路径不存在: ..."}。
+  # 同时关闭默认静态资源映射（API 服务无需提供静态资源，前端由独立 nginx 提供）。
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+# ===== RabbitMQ Management API Configuration (for admin monitoring) =====
+rabbitmq:
+  management:
+    base-url: ${RABBITMQ_MANAGEMENT_BASE_URL:http://rabbitmq:15672}
+    username: ${RABBITMQ_MANAGEMENT_USERNAME:${spring.rabbitmq.username}}
+    password: ${RABBITMQ_MANAGEMENT_PASSWORD:${spring.rabbitmq.password}}
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      # NOTE: Logic-delete is configured (field='deleted', deleted=1, not-deleted=0)
+      # but NO database tables currently have a 'deleted' column. This setting is
+      # reserved for a future feature. Until the schema is updated with 'deleted'
+      # columns on the relevant tables, logic-delete is effectively disabled.
+      # When ready, add: ALTER TABLE <table> ADD COLUMN deleted TINYINT DEFAULT 0;
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ===== JWT Configuration =====
+# JWT_SECRET must be set via environment variable in all environments.
+# No default value is provided — JwtUtil.@PostConstruct validates the secret
+# at startup and refuses to launch if it is empty, blank, or <256 bits.
+# Generate a strong key: openssl rand -base64 32
+# IMPORTANT: In production, always set JWT_SECRET to a strong, unique value (minimum 256 bits / 32 characters).
+jwt:
+  secret: ${JWT_SECRET:}
+  expiration: 900000          # Access Token: 15 分钟
+  refresh-expiration: 604800000  # Refresh Token: 7 天
+
+# ===== Authentication Cookie Configuration =====
+auth:
+  cookie:
+    # Set to true in production so cookies are only sent over HTTPS.
+    # The default false supports local development on HTTP.
+    secure: ${AUTH_COOKIE_SECURE:false}
+
+flight:
+  # ===== CORS Configuration =====
+  # Allowed origins for direct backend access (defense-in-depth; gateway already handles CORS).
+  # Comma-separated list. No wildcard. Production must explicitly override.
+  cors:
+    # 规范值，与网关/ai-server/.env.example 保持一致；勿再加回 :5173（无人使用）。
+    # 必须含 127.0.0.1 / [::1]：浏览器把 http://127.0.0.1:3000 与 http://localhost:3000
+    # 视为不同源，只登记 localhost 时从 127.0.0.1 打开站点会导致所有写请求被 CORS 403。
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost,http://localhost:3000,http://127.0.0.1,http://127.0.0.1:3000,http://[::1],http://[::1]:3000}
+  search:
+    es-enabled: ${FLIGHT_SEARCH_ES_ENABLED:true}
+    warmup:
+      enabled: ${FLIGHT_SEARCH_WARMUP_ENABLED:true}
+      top-routes: 20
+      days-ahead: 7
+  mock:
+    aviation-stack-enabled: false
+  preloader:
+    enabled: true
+    # Number of days ahead to preload flights for
+    days-ahead: 7
+    # Delay in milliseconds before starting preloading (allows other services to initialize)
+    delay-ms: 5000
+  sustainability:
+    enabled: true
+    # How many days of future flights to keep preloaded
+    # DEPLOY: 原版 14，部署版降到 7 —— 航班数/座位行/磁盘写入直接减半。
+    # 前端搜索日期上限同步为 7 天（web/app/src/utils/bookingWindow.ts），两侧必须一致。
+    days-ahead: 7
+    # Minimum active flights required per route/day before preloader generates more
+    min-flights-per-route-day: 5
+    # Flights that landed more than this many days ago are archived (soft-deleted)
+    retention-days: 3
+    # Flights archived more than this many days ago are hard-deleted (purged)
+    # along with their seats/cabin_classes/flight_inventory_segments.
+    # Prevents the seats table (208 rows/flight) from growing unbounded.
+    hard-delete-after-days: 7
+    # Maximum dynamically discovered active routes to include in preload
+    dynamic-routes-limit: 50
+    # Number of parallel threads for preload (1=serial default to avoid DB lock contention; increase if DB can handle it)
+    preload-parallelism: 1
+    # Daily preload runs at 14:00, cleanup at 14:30 (afternoon window)
+    preload-cron: "0 0 14 * * ?"
+    cleanup-cron: "0 30 14 * * ?"
+  # Redis inv:seg:* 库存 key TTL（天）。
+  # 航班 key 最长生命周期 = days-ahead(7) + 当天(1) + retention-days(3) + hard-delete-after-days(7) ≈ 18 天，
+  # 45 天留两倍余量；TTL 提前过期后库存读写回退 MySQL，正确性无损。
+  # 设为 0 或负数可禁用 TTL（旧行为）。
+  inventory:
+    redis-key-ttl-days: 45
+  coverage-fill:
+    enabled: true
+    # Daily maximum number of flights generated by the missing-route backfill task
+    max-flights-per-day: 30000
+    # How many days ahead to fill for each missing route
+    days-ahead: 7
+    # Distributed lock key for multi-instance deployments
+    lock-key: coverage:fill:lock
+  api:
+    aviation-stack:
+      # SECURITY: AVIATIONSTACK_API_KEY must be set via environment variable.
+      # No default value — AviationStack API calls will fail if not configured.
+      api-key: ${AVIATIONSTACK_API_KEY:}
+      base-url: http://api.aviationstack.com/v1
+  # ===== Transactional Outbox Configuration =====
+  # Outbox pattern ensures atomicity between DB commits and event publishing.
+  outbox:
+    # Poll interval for processing pending events (ms).
+    # Lower values = faster propagation but higher DB load.
+    poll-interval-ms: 500
+    # Cron expression for cleanup job (default: 3 AM daily).
+    # Completed events older than 7 days will be deleted.
+    cleanup-cron: "0 0 3 * * ?"
+
+# ===== Email Service Configuration =====
+# Provider selection: console (dev only) | smtp (default) | sendgrid | aliyun
+# - console:  logs the message (including verification code) to the log, no real email sent
+# - smtp:     sends via Spring JavaMailSender (requires MAIL_USERNAME / MAIL_PASSWORD)
+# - sendgrid: sends via SendGrid API (requires SENDGRID_API_KEY)
+# - aliyun:   sends via Aliyun DirectMail API (requires ALIYUN_DM_* credentials)
+# NOTE: this property MUST be declared here — the EMAIL_PROVIDER env var is otherwise
+# never bound, which silently made the documented switch a no-op (defect F-08).
+email:
+  provider: ${EMAIL_PROVIDER:smtp}
+  retry:
+    max-attempts: 3
+    backoff-multiplier: 2.0
+
+# SendGrid API credentials (required when email.provider=sendgrid)
+sendgrid:
+  api:
+    key: ${SENDGRID_API_KEY:}
+  from:
+    email: ${SENDGRID_FROM_EMAIL:noreply@example.com}
+    name: ${SENDGRID_FROM_NAME:Flight Booking System}
+
+# Aliyun DirectMail credentials (required when email.provider=aliyun)
+aliyun:
+  dm:
+    access:
+      key: ${ALIYUN_DM_ACCESS_KEY_ID:}
+      secret: ${ALIYUN_DM_ACCESS_KEY_SECRET:}
+    account:
+      name: ${ALIYUN_DM_ACCOUNT_NAME:}
+    reply-to-address: ${ALIYUN_DM_REPLY_TO_ADDRESS:true}
+    address-type: ${ALIYUN_DM_ADDRESS_TYPE:1}
+
+# ===== SMS Service Configuration =====
+# Provider selection: console (dev only) | aliyun (enterprise) | pnvs (personal) | duanxinbao
+# - console:      logs verification code to console/log, no real SMS sent
+# - aliyun:       sends via Aliyun SMS API (enterprise cert required)
+# - pnvs:         sends via Aliyun PNVS API (personal cert OK, no signature/template review needed)
+# - duanxinbao:   sends via smsbao.com HTTP API (requires DUANXINBAO_* env vars)
+sms:
+  provider: ${SMS_PROVIDER:console}
+  aliyun:
+    # SECURITY: AccessKey must be set via environment variables in production.
+    # No default value — SMS sending will fail if not configured.
+    access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET:}
+    # 签名需在阿里云控制台申请，默认占位仅为占位符
+    sign-name: ${ALIYUN_SMS_SIGN_NAME:飞行订票系统}
+    template-code: ${ALIYUN_SMS_TEMPLATE_CODE:}
+  pnvs:
+    # 阿里云号码认证（PNVS）— 个人开发者可用，无需企业认证
+    # SECURITY: AccessKey 必须通过环境变量注入，禁止硬编码。
+    access-key-id: ${PNVS_SMS_ACCESS_KEY_ID:}
+    access-key-secret: ${PNVS_SMS_ACCESS_KEY_SECRET:}
+    # 短信签名（可在 PNVS 控制台使用系统签名，无需审核）
+    sign-name: ${PNVS_SMS_SIGN_NAME:}
+    # 短信模板编码（可在 PNVS 控制台使用系统模板，无需审核）
+    template-code: ${PNVS_SMS_TEMPLATE_CODE:}
+    # 认证方案名称（在 PNVS 控制台创建认证方案后获取，必填）
+    scheme-name: ${PNVS_SMS_SCHEME_NAME:}
+  duanxinbao:
+    # SECURITY: 短信宝账号密码必须经环境变量注入，禁止硬编码。
+    # No default value — 启动时校验，缺失会直接失败（fail-closed）。
+    username: ${DUANXINBAO_USERNAME:}
+    password: ${DUANXINBAO_PASSWORD:}
+    # 短信宝签名（如【飞行订票】），控制台申请后填写
+    sign-name: ${DUANXINBAO_SIGN_NAME:}
+    # 验证码有效分钟数，决定短信文案中的有效期
+    template-valid-minutes: ${SMS_TEMPLATE_VALID_MINUTES:5}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers,retries,bulkheads,ratelimiters,flightpreload
+        exclude: heapdump
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+    configprops:
+      show-values: NEVER
+  health:
+    circuitbreakers:
+      enabled: true
+    ratelimiters:
+      enabled: true
+    mail:
+      enabled: false
+    elasticsearch:
+      enabled: false
+    # ---- HikariCP DataSource Health Indicator ----
+    # Shows pool status (active, idle, waiting threads, connection errors) in /actuator/health.
+    db:
+      enabled: true
+    # ---- Redis Health Indicator ----
+    # Increase timeout to avoid false DOWN status under high load.
+    redis:
+      enabled: true
+  # Expose HikariCP pool metrics (active, idle, pending, max, min, connections, etc.)
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  # Distributed tracing config already present below
+  # ===== Distributed Tracing (OpenTelemetry) =====
+  tracing:
+    sampling:
+      probability: 1.0  # 开发环境全量采样，生产环境应降低 (e.g. 0.1)
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+
+# ===== 日志配置 =====
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+  # Structured JSON logging via Logback (logback-spring.xml)
+  # Dev profile: human-readable console with trace context
+  # Non-dev profile: JSON file output with Logstash encoder and sensitive field masking
+  config: classpath:logback-spring.xml
+
+# 限流配置（供 RateLimitInterceptor 使用）
+ratelimit:
+  enabled: true
+  capacity: 100
+  refill-interval-seconds: 60
+  ai:
+    capacity: 10
+    refill-interval-seconds: 60
+
+# ===== 缓存配置 =====
+cache:
+  caffeine:
+    max-size: 1000
+    ttl-seconds: 300
+  redis:
+    default-ttl-minutes: 30
+    seat-layout-ttl-minutes: 60
+
+# ===== 支付配置 =====
+payment:
+  callback:
+    base-url: http://localhost:8080
+  simulation:
+    success-rate: 0.70
+    delay-success-rate: 0.10
+    fail-rate: 0.15
+    timeout-rate: 0.03
+    risk-block-rate: 0.02
+  alipay:
+    enabled: ${ALIPAY_ENABLED:false}
+    app-id: ${ALIPAY_APP_ID:}
+    private-key: ${ALIPAY_PRIVATE_KEY:}
+    alipay-public-key: ${ALIPAY_PUBLIC_KEY:}
+    gateway-url: ${ALIPAY_GATEWAY_URL:https://openapi-sandbox.dl.alipaydev.com/gateway.do}
+    notify-url: ${ALIPAY_NOTIFY_URL:http://localhost:8080/api/payment/alipay/notify}
+    return-url: ${ALIPAY_RETURN_URL:http://localhost:8082/api/payment/alipay/return}
+  wechat:
+    enabled: false
+    app-id: ${WECHAT_APP_ID:}
+    mch-id: ${WECHAT_MCH_ID:}
+    api-v3-key: ${WECHAT_API_V3_KEY:}
+  reconcile:
+    interval-ms: ${PAYMENT_RECONCILE_INTERVAL_MS:120000}
+    threshold-minutes: ${PAYMENT_RECONCILE_THRESHOLD_MINUTES:2}
+    max-retry: ${PAYMENT_RECONCILE_MAX_RETRY:3}
+  cancel:
+    expired-minutes: ${PAYMENT_CANCEL_EXPIRED_MINUTES:30}
+
+# ===== AI 服务配置 =====
+ai:
+  service:
+    base-url: ${AI_SERVICE_URL:http://localhost:8000}
+    # DEFECT D-07: 后端曾代理到 "/api/chat"，但 Python AI 服务并未暴露该路由
+    # （实际路由是 /api/rag/langgraph/chat），导致 AI 客服恒定返回 503
+    # "AI助手暂时不可用"，前端显示为"网络异常"。
+    # 路径可配置，便于后续 AI 服务调整路由而无需改代码。
+    chat-path: ${AI_CHAT_PATH:/api/rag/langgraph/chat}
+    # SECURITY: API key for authenticating calls to the Python AI service.
+    # Must match the API_KEY configured on the AI server side.
+    # If not set, AI service calls will be sent WITHOUT authentication.
+    api-key: ${AI_SERVICE_API_KEY:}
+    connect-timeout: 5000
+    read-timeout: 30000
+
+# ===== File Storage Configuration (S3 / MinIO / Alibaba OSS) =====
+storage:
+  s3:
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
+    # SECURITY: STORAGE_ACCESS_KEY and STORAGE_SECRET_KEY must be set via environment variables.
+    # No default value — the application will fail to initialize S3 client if they are missing.
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    bucket: ${STORAGE_BUCKET:flight-booking}
+    region: ${STORAGE_REGION:us-east-1}
+    presigned-url-expiration-seconds: 3600
+    max-file-size: 10485760
+    allowed-extensions: jpg,jpeg,png,pdf,csv,xlsx
+
+# ===== Resilience4j 弹性防护配置 =====
+resilience4j:
+  circuitbreaker:
+    configs:
+      # ---- Default config for most instances ----
+      default:
+        # ---- Sliding Window ----
+        # COUNT_BASED: tracks last N calls; TIME_BASED: tracks calls in last N seconds.
+        # COUNT_BASED is simpler and sufficient for most use cases.
+        sliding-window-type: COUNT_BASED
+        # Number of calls to track in the sliding window (when COUNT_BASED).
+        sliding-window-size: 10
+        # ---- Failure Rate ----
+        # Circuit opens when failure rate >= this threshold (%).
+        failure-rate-threshold: 50
+        # ---- Slow Calls ----
+        # Calls slower than this threshold are considered "slow".
+        slow-call-duration-threshold: 3s
+        # Circuit opens when slow call rate >= this threshold (%).
+        slow-call-rate-threshold: 80
+        # Minimum number of calls before calculating failure/slow rate.
+        minimum-number-of-calls: 5
+        # ---- State Transitions ----
+        # Time the circuit stays OPEN before transitioning to HALF_OPEN.
+        wait-duration-in-open-state: 30s
+        # Number of permitted calls when in HALF_OPEN state.
+        permitted-number-of-calls-in-half-open-state: 3
+        # Auto-transition from OPEN to HALF_OPEN without waiting for wait-duration.
+        automatic-transition-from-open-to-half-open-enabled: true
+        # ---- Record / Ignore Exceptions ----
+        record-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+          - java.io.IOException
+        ignore-exceptions:
+          - com.flight.exception.BadRequestException
+          - com.flight.exception.ForbiddenException
+          - jakarta.validation.ConstraintViolationException
+      # ---- Strict config for critical services ----
+      strict:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        failure-rate-threshold: 30
+        slow-call-duration-threshold: 2s
+        slow-call-rate-threshold: 50
+        minimum-number-of-calls: 10
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        # DEFECT D-02: 业务校验异常（订单不存在/无权操作/状态不允许/重复支付）
+        # 不是下游故障，必须放行到 GlobalExceptionHandler 返回 400 语义，
+        # 否则会被 fallbackMethod 吞成 FALLBACK "网关不可用"，误导用户。
+        # 注意：base-config 只继承滑动窗口等策略字段，不会继承 ignore-exceptions，
+        # 因此这里必须显式重复声明。
+        ignore-exceptions:
+          - com.flight.exception.BadRequestException
+          - com.flight.exception.ForbiddenException
+          - jakarta.validation.ConstraintViolationException
+      # ---- Lenient config for non-critical services ----
+      lenient:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 5
+        failure-rate-threshold: 70
+        slow-call-duration-threshold: 10s
+        slow-call-rate-threshold: 100
+        minimum-number-of-calls: 3
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 2
+    instances:
+      # ---- AI Service (strict: user-facing, latency-sensitive) ----
+      ai-service:
+        base-config: strict
+        sliding-window-size: 10
+        failure-rate-threshold: 40
+        slow-call-duration-threshold: 5s
+        slow-call-rate-threshold: 60
+        wait-duration-in-open-state: 45s
+        permitted-number-of-calls-in-half-open-state: 3
+      # ---- Payment Gateway (strict: financial transactions) ----
+      payment-gateway:
+        base-config: strict
+        sliding-window-size: 15
+        failure-rate-threshold: 30
+        slow-call-duration-threshold: 3s
+        slow-call-rate-threshold: 50
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 3
+      # ---- Elasticsearch (moderate: search is important but not critical) ----
+      elasticsearch:
+        base-config: default
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 5s
+        slow-call-rate-threshold: 80
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 3
+      # ---- S3 Storage (lenient: non-critical, can fallback to local) ----
+      s3-storage:
+        base-config: lenient
+        sliding-window-size: 5
+        failure-rate-threshold: 80
+        slow-call-duration-threshold: 10s
+        slow-call-rate-threshold: 100
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 2
+      # ---- Email Service (lenient: async, can queue) ----
+      email-service:
+        base-config: lenient
+        sliding-window-size: 10
+        failure-rate-threshold: 60
+        slow-call-duration-threshold: 10s
+        slow-call-rate-threshold: 100
+        wait-duration-in-open-state: 60s
+        permitted-number-of-calls-in-half-open-state: 3
+      # ---- Aviation Stack API (strict: flight search depends on it) ----
+      aviation-api:
+        base-config: strict
+        sliding-window-size: 10
+        failure-rate-threshold: 40
+        slow-call-duration-threshold: 5s
+        slow-call-rate-threshold: 60
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+  retry:
+    configs:
+      default:
+        # Max retry attempts per call.
+        max-attempts: 3
+        # Wait time between retries.
+        wait-duration: 1s
+        # Exponential backoff multiplier (wait = wait * multiplier^attempt).
+        exponential-backoff-multiplier: 2
+        # Retry on these exceptions.
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+          - java.io.IOException
+        # Do not retry on these exceptions (business exceptions).
+        ignore-exceptions:
+          - com.flight.exception.BadRequestException
+          - com.flight.exception.ForbiddenException
+      # Strict retry for payment (financial — no infinite retries).
+      payment:
+        max-attempts: 3
+        wait-duration: 500ms
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+        # DEFECT D-02: 业务异常（重复支付/订单状态不符）不应重试，
+        # 否则 3 次退避重试后仍抛同一异常，只放大延迟并污染熔断计数。
+        ignore-exceptions:
+          - com.flight.exception.BadRequestException
+          - com.flight.exception.ForbiddenException
+      # More lenient retry for background jobs.
+      background:
+        max-attempts: 5
+        wait-duration: 2s
+        exponential-backoff-multiplier: 2
+    instances:
+      # Payment retries — financial transactions need careful handling.
+      payment-retry:
+        base-config: payment
+        max-attempts: 3
+        wait-duration: 500ms
+        exponential-backoff-multiplier: 2
+      # AI service — can be slower with more retries.
+      ai-service-retry:
+        base-config: default
+        max-attempts: 5
+        wait-duration: 2s
+        exponential-backoff-multiplier: 2
+  bulkhead:
+    configs:
+      default:
+        # Max concurrent calls allowed.
+        max-concurrent-calls: 10
+        # Max wait time when bulkhead is full.
+        max-wait-duration: 500ms
+      strict:
+        max-concurrent-calls: 5
+        max-wait-duration: 200ms
+      lenient:
+        max-concurrent-calls: 20
+        max-wait-duration: 1s
+    instances:
+      # AI service — limit concurrent calls to prevent overload.
+      ai-service:
+        base-config: strict
+        max-concurrent-calls: 5
+        max-wait-duration: 500ms
+      # Payment — high concurrency needed but limited.
+      payment:
+        base-config: strict
+        max-concurrent-calls: 10
+        max-wait-duration: 200ms
+      # Search — can handle more concurrency.
+      search:
+        base-config: default
+        max-concurrent-calls: 50
+        max-wait-duration: 2s
+  ratelimiter:
+    configs:
+      default:
+        # Requests allowed per period.
+        limit-for-period: 100
+        # Period duration.
+        limit-refresh-period: 1s
+        # Time to wait when rate limit exceeded.
+        timeout-duration: 500ms
+        # Enable wait for permit (false = fail fast).
+        register-consumer: true
+      strict:
+        limit-for-period: 50
+        limit-refresh-period: 1s
+        timeout-duration: 100ms
+        register-consumer: true
+      lenient:
+        limit-for-period: 500
+        limit-refresh-period: 1s
+        timeout-duration: 1s
+        register-consumer: true
+    instances:
+      # Payment callback — protect against callback floods.
+      payment-callback:
+        base-config: default
+        limit-for-period: 100
+        limit-refresh-period: 1s
+        timeout-duration: 500ms
+      # Group order lookup — expensive query, aggressive limiting.
+      group-order-lookup:
+        base-config: strict
+        limit-for-period: 10
+        limit-refresh-period: 60s
+        timeout-duration: 100ms
+      # Search — user-facing, moderate limiting.
+      search:
+        base-config: default
+        limit-for-period: 200
+        limit-refresh-period: 1s
+        timeout-duration: 500ms
+      # AI service — expensive, strict limiting.
+      ai-service:
+        base-config: strict
+        limit-for-period: 20
+        limit-refresh-period: 1s
+        timeout-duration: 200ms
+      # Registration — prevent brute force.
+      registration:
+        base-config: strict
+        limit-for-period: 5
+        limit-refresh-period: 60s
+        timeout-duration: 100ms
+      # Login — protect against brute force (IP-based in interceptor).
+      login:
+        base-config: strict
+        limit-for-period: 10
+        limit-refresh-period: 60s
+        timeout-duration: 100ms
+  timelimiter:
+    configs:
+      default:
+        # Default timeout for all timed calls.
+        timeout-duration: 30s
+      short:
+        timeout-duration: 5s
+      long:
+        timeout-duration: 60s
+    instances:
+      elasticsearch-query:
+        base-config: short
+        timeout-duration: 10s
+      ai-service-call:
+        base-config: long
+        timeout-duration: 30s
+      external-api:
+        base-config: short
+        timeout-duration: 5s
+
+# ===== 风控配置 =====
+risk:
+  order:
+    # Task 11 perf test: relaxed via RISK_ORDER_MAX_PER_10MIN env var (default 3 for prod)
+    max-per-10min: ${RISK_ORDER_MAX_PER_10MIN:3}          # 10 分钟内最多下单数
+  register:
+    max-per-ip-hour: 5         # 每小时每 IP 最多注册数
+  sms:
+    fail-lock:
+      minutes: ${RISK_SMS_FAIL_LOCK_MINUTES:5}                 # 失败计数窗口（分钟）
+      max-attempts: ${RISK_SMS_FAIL_LOCK_MAX_ATTEMPTS:5}       # 窗口内最大失败次数
+      lock-minutes: ${RISK_SMS_FAIL_LOCK_LOCK_MINUTES:15}      # 触发锁定后的封禁时长（分钟）
+    ip-day-limit: ${RISK_SMS_IP_DAY_LIMIT:30}                  # 每 IP 每 24 小时最多发送短信数
+    device-phone-hour-limit: ${RISK_SMS_DEVICE_PHONE_HOUR_LIMIT:5}  # 每设备每小时最多去重手机号数
+
+# ===== Scheduling Configuration =====
+app:
+  scheduling:
+    enabled: true
+
+# ===== 候补功能配置 =====
+# 对应 com.flight.config.WaitlistProperties，供 WaitingService / WaitlistCleanupTask 使用。
+waitlist:
+  # 默认候补通知确认窗口（分钟），用户未自定义时使用此值
+  default-timeout-minutes: 30
+  # 单航班候补队列最大人数
+  max-queue-size: 50
+  # 过期候补记录清理 cron 表达式（默认每分钟执行）
+  cleanup-cron: "0 * * * * *"

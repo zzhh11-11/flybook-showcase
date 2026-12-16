@@ -1,0 +1,154 @@
+/* ═══════════════════════════════════════════════════════════════════
+   价格提醒页（/price-alerts）
+   视觉语言与全站「夜航·航空图」一致：mono kicker 页头 + 仪表数据统计带 +
+   航空琥珀 accent + 统一卡片表面。替代此前整套 antd 默认样式。
+   ═══════════════════════════════════════════════════════════════════ */
+
+.page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  overflow-x: hidden;
+}
+
+/* ── 页头：mono kicker + 主标题 + 副标题 ── */
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.pageHeaderText {
+  min-width: 0;
+}
+
+.kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 6px;
+}
+
+.pageTitle {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+  letter-spacing: -0.03em !important;
+  margin: 0 !important;
+  line-height: 1.15 !important;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 统计带 ── */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.statCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.statCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.statCard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 0;
+  background:
+    radial-gradient(140% 90% at 100% 0%, rgba(245, 158, 11, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.statCard :global(.ant-card-body) {
+  padding: 20px 22px;
+  position: relative;
+}
+
+.statValue {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 主卡片：提醒列表 ── */
+.mainCard {
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.mainCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  background: linear-gradient(180deg, #FAFBFC 0%, #FFFFFF 100%);
+  padding: 0 24px;
+}
+
+.mainCard :global(.ant-card-head-title) {
+  font-weight: 600;
+  color: #16233B;
+  padding: 18px 0;
+}
+
+.mainCard :global(.ant-card-body) {
+  padding: 24px;
+}
+
+/* 特性提示条：深色航图带 */
+.featureAlert {
+  border-radius: 14px !important;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.featureAlert :global(.ant-alert-content) {
+  color: #334155;
+}
+
+/* 提醒条目：加脚间距 + 分隔 */
+.list :global(.ant-list-item) {
+  padding: 18px 4px;
+  border-block-end: 1px solid #F1F5F9 !important;
+}
+
+.list :global(.ant-list-item:last-child) {
+  border-block-end: 0 !important;
+}
+
+/* ── 移动端 ── */
+@media (max-width: 768px) {
+  .page {
+    padding: 16px 12px 40px;
+  }
+  .pageTitle {
+    font-size: 28px !important;
+  }
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,71 @@
+.card {
+  border-radius: 14px;
+  border: 1px solid #E8ECF1;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E293B;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.summaryTag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* WCAG AA: the light preset tags have low-contrast text; darken it.
+   Two classes beat antd's single-class rule regardless of injection order. */
+.summaryTag:global(.ant-tag-green) { color: #237804; }
+.summaryTag:global(.ant-tag-red) { color: #a8071a; }
+.summaryTag:global(.ant-tag-cyan) { color: #006d75; }
+.summaryTag:global(.ant-tag-volcano) { color: #ad4e00; }
+
+/* WCAG AA: the metric toggle's unselected label is too light on the track. */
+.card :global(.ant-segmented-item:not(.ant-segmented-item-selected)) :global(.ant-segmented-item-label) {
+  color: #1F2937;
+}
+
+.avgText {
+  margin-left: auto;
+  font-size: 12px;
+  color: #64748B;
+}
+
+.chartWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* 加载骨架占位：与真实图表卡高度对齐，减少 CLS */
+.loadingShell {
+  min-height: 460px;
+  padding-top: var(--space-sm, 8px);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 480px;
+}
+
+.svg circle:hover {
+  filter: drop-shadow(0 1px 3px rgba(0, 117, 131, 0.4));
+}

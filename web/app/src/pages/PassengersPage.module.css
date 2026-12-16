@@ -1,0 +1,98 @@
+/* ═══════════════════════════════════════════════════════════════════
+   常用乘机人页（/passengers）
+   视觉语言与全站「夜航·航空图」一致：mono kicker 页头 + 统一卡片表面。
+   替代此前零定制、直接依赖 antd 默认样式的写法。
+   ═══════════════════════════════════════════════════════════════════ */
+
+.page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  overflow-x: hidden;
+}
+
+/* ── 页头 ── */
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.pageHeaderText {
+  min-width: 0;
+}
+
+.kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 6px;
+}
+
+.pageTitle {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+  letter-spacing: -0.03em !important;
+  margin: 0 !important;
+  line-height: 1.15 !important;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 主卡片 ── */
+.mainCard {
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.mainCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  background: linear-gradient(180deg, #FAFBFC 0%, #FFFFFF 100%);
+}
+
+.mainCard :global(.ant-card-head-title) {
+  font-weight: 600;
+  color: #16233B;
+}
+
+.mainCard :global(.ant-card-body) {
+  padding: 24px;
+}
+
+/* 乘机人卡片网格容器 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* ── 移动端 ── */
+@media (max-width: 768px) {
+  .page {
+    padding: 16px 12px 40px;
+  }
+  .pageTitle {
+    font-size: 28px !important;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

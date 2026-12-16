@@ -1,0 +1,228 @@
+spring:
+  devtools:
+    restart:
+      enabled: true
+  mail:
+    # SECURITY: Mail password must be set via environment variable.
+    # No default value — mail service will fail if not configured.
+    password: ${MAIL_PASSWORD:}
+  flyway:
+    enabled: true
+    validate-on-migrate: false
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:}
+            client-secret: ${GITHUB_CLIENT_SECRET:}
+  autoconfigure:
+    exclude:
+      - net.devh.boot.grpc.server.autoconfigure.GrpcServerSecurityAutoConfiguration
+  data:
+    # DEPLOY: 部署版跑 dev profile（理由见 DEPLOY.md 第 2 节），而 dev profile 的
+    # 配置优先级高于 application.yml，所以这里必须同样跟随开关，否则 application.yml
+    # 里的 repositories.enabled 会被这里的 true 覆盖，FlightSearchRepository 仍会
+    # 被创建并在构造时连 ES 失败 → Spring 上下文启动失败（实测后端反复重启）。
+    # 原版（有 ES 容器）FLIGHT_SEARCH_ES_ENABLED 默认 true，行为不变。
+    elasticsearch:
+      repositories:
+        enabled: ${FLIGHT_SEARCH_ES_ENABLED:true}
+      username: ${SPRING_ELASTICSEARCH_USERNAME:}
+      password: ${SPRING_ELASTICSEARCH_PASSWORD:}
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      # 原为 100ms。该值低于 Redis 常见尾延迟（一次 GC 停顿或网络抖动即越界），
+      # 压测中直接表现为 RedisCommandTimeoutException。100ms -> 1000ms。
+      # 注：基础 application.yml 是 3000ms，此处是 dev 覆盖值。
+      timeout: 1000ms
+      connect-timeout: 1000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+          min-idle: 2
+          enabled: false
+
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: true
+
+# ---- SMS (dev: defaults to console if SMS_PROVIDER not set) ----
+# sms.provider is inherited from application.yml (default: console via env var)
+
+# 原为 log-impl: org.apache.ibatis.logging.stdout.StdOutImpl —— MyBatis 把每条 SQL 和
+# 每一行结果直接写 stdout，绕过 logback，无法按级别控制。实测后果：
+#   - 3 分钟产生 106,221 行容器日志；10MB json-file 上限被快速轮转
+#   - 400 VUs 压测产生 2,703 个 500，但错误日志几乎全被轮转冲掉，事后无法定位
+# 移除后 MyBatis 走 SLF4J，由下方 logging.level 控制；需要排查 SQL 时单独把
+# 某个 mapper 包设成 debug 即可。
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+logging:
+  level:
+    com.flight: debug
+    # 业务 mapper 的 SQL/行级日志单独压到 info：默认关闭，排查时按包打开，
+    # 避免 6600 万行的 seats 等表把日志刷爆并挤掉错误证据。
+    com.flight.mapper: info
+    # 框架层 SQL/Session 日志压到 info：org.mybatis / java.sql 的逐条 DEBUG 会把日志刷爆，
+    # 并挤掉真正的错误证据（与本文件夹上方的注释意图一致）。排查时按需临时打开。
+    org.springframework.dao: info
+    org.mybatis: info
+    java.sql: info
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers,retries,bulkheads,ratelimiters,elasticsearch
+  tracing:
+    sampling:
+      probability: 1.0
+
+jwt:
+  # JWT secret. The dev profile relies on DevSecretInitializer
+  # (EnvironmentPostProcessor) to auto-generate a random secret and
+  # persist it to ${user.home}/.flight-booking/dev-jwt-secret. To
+  # override, set JWT_SECRET env var BEFORE startup.
+  secret: ${JWT_SECRET:}
+
+admin:
+  # SECURITY: Do NOT hardcode a default password. Override via ADMIN_INIT_PASSWORD env var.
+  # The default below is empty: if ADMIN_INIT_PASSWORD is not set, the admin account is
+  # NOT auto-created (see UserService.createAdminIfNotExist). This avoids shipping a
+  # known default admin password. For local dev, set a strong value, e.g.
+  #   ADMIN_INIT_PASSWORD='My$tr0ngP@ss!'
+  init-password: ${ADMIN_INIT_PASSWORD:}
+
+flight:
+  # CORS: allow common local frontend origins in dev.
+  cors:
+    # 规范值，与网关/ai-server/.env.example 保持一致；勿再加回 :5173（无人使用）。
+    # 必须含 127.0.0.1 / [::1]：浏览器把 http://127.0.0.1:3000 与 http://localhost:3000
+    # 视为不同源，只登记 localhost 时从 127.0.0.1 打开站点会导致所有写请求被 CORS 403。
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost,http://localhost:3000,http://127.0.0.1,http://127.0.0.1:3000,http://[::1],http://[::1]:3000}
+  search:
+    es-enabled: true
+  mock:
+    enabled: true
+
+# =============================================================================
+# Payment Gateway Configuration
+# =============================================================================
+# This file configures the payment system for LOCAL DEVELOPMENT & TESTING.
+#
+# ACTIVE GATEWAY: Alipay Sandbox
+#   - Alipay sandbox is ENABLED by default in dev profile
+#   - WeChat Pay is DISABLED (see section below)
+#   - Simulated Payment is available for offline testing
+#
+# -----------------------------------------------------------------------
+# ALIPAY SANDBOX SETUP (Step-by-Step)
+# -----------------------------------------------------------------------
+# 1. Go to https://open.alipay.com/develop/sandbox/app
+# 2. Create or open your sandbox app
+# 3. Copy the following from the sandbox page:
+#    - App ID: appears on the app details page (e.g. 20210001XXXXXXXX)
+#    - Merchant Private Key: click "生成密钥" (Generate Key) and copy the PKCS8 format private key
+#    - Alipay Public Key: appears next to your private key after generation
+# 4. Set environment variables (recommended) or update this file directly:
+#
+#    export ALIPAY_ENABLED=true
+#    export ALIPAY_APP_ID="your_sandbox_app_id"
+#    export ALIPAY_PRIVATE_KEY="your_merchant_private_key_base64"
+#    export ALIPAY_PUBLIC_KEY="alipay_sandbox_public_key_base64"
+#
+#    For local development with ngrok (for callback testing):
+#    export ALIPAY_NOTIFY_URL="https://your-ngrok-url/api/payment/alipay/notify"
+#    export ALIPAY_RETURN_URL="http://localhost:3000/payment/result"
+#
+# SECURITY NOTES:
+#   - Never commit real keys to version control
+#   - Use environment variables in production
+#   - The sandbox uses fake money - no real transactions occur
+# =============================================================================
+
+payment:
+  callback:
+    # This is the base URL for payment callbacks (Alipay/WeChat will call this)
+    # In local dev with Alipay sandbox, use ngrok to expose localhost:8082
+    # e.g., ngrok http 8082 -> https://tunnel.example.com
+    # Set ALIPAY_NOTIFY_URL=https://tunnel.example.com/api/payment/alipay/notify
+    base-url: ${PAYMENT_CALLBACK_BASE_URL:http://localhost:8082}
+
+  # -----------------------------------------------------------------------
+  # Alipay Sandbox Configuration
+  # -----------------------------------------------------------------------
+  alipay:
+    # Enable Alipay sandbox: set ALIPAY_ENABLED=true to activate
+    # NOTE: Even with enabled=true, you MUST configure the keys below for Alipay to work.
+    # Without valid sandbox keys, the system will automatically fall back to SIMULATED payment.
+    enabled: ${ALIPAY_ENABLED:true}
+    # ===========================================================
+    # SANDBOX APP ID — REPLACE WITH YOUR OWN
+    # Get from: https://open.alipay.com/develop/sandbox/app
+    # Default is a placeholder that WILL NOT WORK — you must
+    # create a sandbox app and use YOUR sandbox App ID.
+    # ===========================================================
+    app-id: ${ALIPAY_APP_ID:YOUR_SANDBOX_APP_ID}
+    # ===========================================================
+    # MERCHANT PRIVATE KEY — REPLACE WITH YOUR OWN
+    # Generate at: https://open.alipay.com/develop/sandbox/app -> 点击"生成密钥"
+    # Use the PKCS8 format private key (Base64 encoded)
+    # ===========================================================
+    private-key: ${ALIPAY_PRIVATE_KEY:YOUR_SANDBOX_PRIVATE_KEY}
+    # ===========================================================
+    # ALIPAY PUBLIC KEY — REPLACE WITH YOUR OWN
+    # Copy from the sandbox app page after generating your key pair
+    # ===========================================================
+    alipay-public-key: ${ALIPAY_PUBLIC_KEY:YOUR_SANDBOX_PUBLIC_KEY}
+    # Sandbox gateway URL (do not change)
+    gateway-url: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+    # Callback URLs - use ngrok in local dev for real callback testing
+    # For immediate testing without callbacks, use SIMULATED payment channel
+    notify-url: ${ALIPAY_NOTIFY_URL:http://localhost:8082/api/payment/alipay/notify}
+    return-url: ${ALIPAY_RETURN_URL:http://localhost:8082/api/payment/alipay/return}
+
+  # -----------------------------------------------------------------------
+  # WeChat Pay - DISABLED
+  # -----------------------------------------------------------------------
+  # WeChat Pay sandbox integration is NOT configured.
+  # To enable in the future:
+  #   1. Set payment.wechat.enabled=true
+  #   2. Configure wechat.* environment variables
+  #   3. Set up WeChat Pay sandbox at https://pay.weixin.qq.com/
+  # NOTE: WeChat Pay will NOT be loaded/routed while disabled
+  wechat:
+    enabled: ${WECHAT_ENABLED:false}
+
+  # -----------------------------------------------------------------------
+  # Simulated Payment (for offline testing without external dependencies)
+  # -----------------------------------------------------------------------
+  # SIMULATED channel is always available for testing payment flows
+  # without any external payment gateway. The gateway's built-in (library)
+  # distribution is:
+  #   - 70% immediate success
+  #   - 15% failure
+  #   - 10% delayed success (3-8 seconds)
+  #   - 3% timeout
+  #   - 2% risk control block
+  # In dev we force success (see force-success below) so the golden-path
+  # checkout flow is deterministic; set force-success=false to exercise the
+  # full failure/timeout/risk distribution above.
+  simulation:
+    success-rate: 0.70
+    delay-success-rate: 0.10
+    fail-rate: 0.15
+    timeout-rate: 0.03
+    risk-block-rate: 0.02
+    # SubTask 9.1: dev 环境强制 SIMULATED 退款成功，避免 ACCOUNT_FROZEN 随机失败阻塞测试
+    # 生产环境保持 false（在 application-prod.yml 中显式覆盖或使用默认值）
+    refund-success: true
+    # dev/演示环境强制 SIMULATED 支付成功，避免 15% 随机失败/3% 超时阻塞下单主流程；
+    # 置 false 可恢复上面的完整随机分布以测试失败/超时/风控分支。
+    force-success: true

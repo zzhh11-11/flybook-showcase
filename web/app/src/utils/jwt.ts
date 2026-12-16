@@ -1,0 +1,1 @@
+export function isValidJwtStructure(token: string): boolean { const parts = token.split("."); if (parts.length !== 3) return false; return parts.every(p => p.length > 0 && /^[A-Za-z0-9_-]+$/.test(p)); }

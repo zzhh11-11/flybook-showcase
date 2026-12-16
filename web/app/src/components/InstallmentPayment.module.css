@@ -1,0 +1,109 @@
+.card {
+  margin-bottom: 16px;
+}
+
+.notEligible {
+  font-size: 12px;
+  color: #6B7280;
+  padding: 6px 0;
+}
+
+.group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.planBtn {
+  flex: 1;
+  min-width: 140px;
+  height: auto !important;
+  padding: 12px !important;
+  border-radius: 8px !important;
+  border: 1.5px solid #E5E7EB !important;
+  background: #FAFAFA;
+  transition: all 0.2s;
+}
+
+.planBtn:hover {
+  border-color: #4F46E5 !important;
+  background: #F5F3FF;
+}
+
+.planBtn.selected {
+  border-color: #4F46E5 !important;
+  background: #EEF2FF !important;
+}
+
+.planContent {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.planHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.planLabel {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1F2937;
+}
+
+.tag {
+  font-size: 10px;
+  padding: 0 4px;
+  line-height: 16px;
+}
+
+.checkIcon {
+  color: #4F46E5;
+  margin-left: auto;
+  font-size: 14px;
+}
+
+.planRate {
+  font-size: 11px;
+  color: #6B7280;
+}
+
+.planMonthly {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1F2937;
+  margin-top: 2px;
+}
+
+.perMonth {
+  font-size: 11px;
+  font-weight: 400;
+  color: #6B7280;
+}
+
+.planFees {
+  font-size: 11px;
+  /* WCAG AA：#9CA3AF 在 #FAFAFA 上仅 2.43:1 */
+  color: #64748B;
+}
+
+.summary {
+  text-align: left;
+  padding: 4px 0;
+}
+
+.feeNote {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6B7280;
+}
+
+.hint {
+  font-size: 11px;
+  color: #6B7280;
+  line-height: 1.4;
+  margin-top: 8px;
+}

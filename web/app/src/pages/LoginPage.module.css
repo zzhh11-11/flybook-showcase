@@ -1,0 +1,234 @@
+/* ═══ 分屏布局：左侧 AuthScene 夜航场景 + 右侧表单面板 ═══
+   （场景面板自带 <900px 隐藏规则，见 AuthScene.module.css） */
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+  background: var(--color-bg, #f1f5f9);
+}
+
+.panel {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* ── Card ── */
+.card {
+  width: 440px;
+  border-radius: 24px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+  transform: translateY(-2px);
+}
+
+.cardHeader {
+  padding: 24px 32px 18px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(250, 251, 252, 0.8) 0%, #FFFFFF 100%);
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.logoMark {
+  display: inline-flex;
+  margin-bottom: 8px;
+  border-radius: 10px;
+}
+.title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0 0 6px;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #64748B;
+}
+
+.cardBody {
+  padding: 22px 32px 26px;
+}
+
+/* ── Form ── */
+.modeSwitch {
+  margin-bottom: 16px;
+}
+
+.modeSwitch:global(.ant-segmented) {
+  background: #F1F5F9;
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.modeSwitch:global(.ant-segmented .ant-segmented-item) {
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+/* 未选中项文字：AntD 默认 #64748B 在 #F1F5F9 底上仅 4.34:1，
+   低于 WCAG AA 4.5:1；加深为 #475569（6.9:1）。 */
+.modeSwitch:global(.ant-segmented .ant-segmented-item:not(.ant-segmented-item-selected) .ant-segmented-item-label) {
+  color: #475569;
+}
+
+.modeSwitch:global(.ant-segmented .ant-segmented-item-selected) {
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  color: #007583;
+  font-weight: 600;
+}
+
+.codeBtn {
+  border-radius: 0 12px 12px 0;
+  font-size: 13px;
+  min-width: 110px;
+}
+
+.form :global(.ant-form-item) {
+  margin-bottom: 20px;
+}
+
+.inputField {
+  border-radius: 12px;
+  height: 48px;
+  font-size: 15px;
+  border: 1px solid #E2E8F0;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #FAFBFC;
+}
+
+.inputField:hover {
+  border-color: #89c8ce;
+  background: #FFFFFF;
+}
+
+.inputField:global(.ant-input-focused),
+.inputField:global(.ant-input-affix-wrapper-focused) {
+  border-color: #007583;
+  box-shadow: 0 0 0 3px rgba(0, 117, 131, 0.1);
+  background: #FFFFFF;
+}
+
+.inputIcon {
+  color: #64748B;
+  font-size: 16px;
+  transition: color 0.2s ease;
+}
+
+.inputField:hover .inputIcon {
+  color: #64748B;
+}
+
+.inputField:global(.ant-input-affix-wrapper-focused) .inputIcon {
+  color: #007583;
+}
+
+/* ── Button ── */
+.submitBtn {
+  height: 50px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 16px;
+  box-shadow: 0 4px 14px rgba(0, 117, 131, 0.25);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(135deg, #007583 0%, #078797 100%);
+  border: none;
+}
+
+.submitBtn:hover {
+  background: linear-gradient(135deg, #005E69 0%, #007583 100%);
+  box-shadow: 0 6px 20px rgba(0, 117, 131, 0.35);
+  transform: translateY(-2px);
+}
+
+.submitBtn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  font-size: 14px;
+  color: #64748B;
+  margin-top: 20px;
+}
+
+.footer a {
+  color: #007583;
+  font-weight: 600;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.footer a:hover {
+  color: #005E69;
+  text-decoration: underline;
+}
+
+/* ── Password Strength ── */
+.strengthBar {
+  margin-top: -10px;
+  margin-bottom: 14px;
+}
+
+.strengthTrack {
+  height: 4px;
+  background: #F1F5F9;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.strengthFill {
+  height: 100%;
+  border-radius: 2px;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.strengthLabel {
+  font-size: 11px;
+  margin-top: 4px;
+  display: block;
+  font-weight: 600;
+}
+
+/* ── Respect user motion preferences ── */
+@media (prefers-reduced-motion: reduce) {
+  .container,
+  .card,
+  .logoMark,
+  .inputField,
+  .submitBtn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .card {
+    width: 100%;
+    border-radius: 20px;
+  }
+  .cardHeader {
+    padding: 32px 24px 24px;
+  }
+  .cardBody {
+    padding: 24px 24px 28px;
+  }
+  .title {
+    font-size: 22px;
+  }
+}

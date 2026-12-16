@@ -1,0 +1,94 @@
+.page {
+  min-height: 60vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.flightCard {
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.flightCard:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.flightCard :global(.ant-card-head) {
+  border-bottom: 1px solid #E2E8F0;
+  padding: 18px 24px;
+  min-height: auto;
+  background: linear-gradient(180deg, #FAFBFC 0%, #FFFFFF 100%);
+}
+
+.flightCard :global(.ant-card-head-title) {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.flightCard :global(.ant-card-body) {
+  padding: 18px 24px;
+}
+
+.filterForm {
+  margin-bottom: 16px;
+  row-gap: 12px;
+}
+
+.flightCard :global(.ant-table-thead > tr > th) {
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  color: #475569;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.flightCard :global(.ant-table-tbody > tr > td) {
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.flightCard :global(.ant-table-tbody > tr:hover > td) {
+  background-color: #F8FAFC !important;
+}
+
+.flightCard :global(.ant-pagination) {
+  margin: 16px 0 0 !important;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.conflictAlert {
+  margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .flightCard :global(.ant-card-head) {
+    padding: 14px 16px;
+  }
+
+  .flightCard :global(.ant-card-body) {
+    padding: 14px 16px;
+  }
+}

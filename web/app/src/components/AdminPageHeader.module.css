@@ -1,0 +1,145 @@
+/* ═══════════════════════════════════════════════════════════════════
+   管理端统一页头 —— 「飞行驾驶舱」主导横幅。
+   傍晚天空 → 夜空的色彩纵深，配合细密的星点/引擎辉光与渐变边框，
+   全体管理页共用，保证标题区视觉一致且不再各自重复。
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 层级背景：天文光晕 + 星点 + 主渐变 + 顶部微光刀刃 */
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 22px 26px;
+  border-radius: 18px;
+  color: #FFFFFF;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 130% at 88% -10%, rgba(129, 140, 248, 0.38) 0%, transparent 52%),
+    radial-gradient(90% 120% at -6% 112%, rgba(251, 191, 36, 0.14) 0%, transparent 55%),
+    var(--deck-gradient);
+  box-shadow: 0 18px 42px rgba(30, 27, 75, 0.28), 0 4px 14px rgba(30, 27, 75, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* 星点层 —— 一串极淡的航空式小光点，不动画，只是质感 */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    radial-gradient(1px 1px at 12% 24%, rgba(255,255,255,.5) 0, transparent 60%),
+    radial-gradient(1.4px 1.4px at 30% 68%, rgba(255,255,255,.42) 0, transparent 60%),
+    radial-gradient(1px 1px at 52% 20%, rgba(255,255,255,.46) 0, transparent 60%),
+    radial-gradient(1.2px 1.2px at 67% 78%, rgba(255,255,255,.38) 0, transparent 60%),
+    radial-gradient(1px 1px at 82% 32%, rgba(255,255,255,.5) 0, transparent 60%),
+    radial-gradient(1.4px 1.4px at 94% 66%, rgba(255,255,255,.4) 0, transparent 60%),
+    radial-gradient(1px 1px at 44% 88%, rgba(255,255,255,.32) 0, transparent 60%);
+}
+
+/* 底部一条琥珀「跑道灯」分隔线，呼应全站 accent */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.9), transparent);
+  opacity: 0.85;
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* 版眉：「机长广播」提示行 */
+.headerEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(224, 231, 255, 0.78);
+}
+
+.headerEyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, #F59E0B, transparent);
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0;
+  letter-spacing: -0.35px;
+  text-shadow: 0 2px 6px rgba(11, 17, 33, 0.28);
+}
+
+.headerTitle :global(.anticon) {
+  font-size: 22px;
+  color: #FDE68A;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.35));
+}
+
+.headerSubtitle {
+  font-size: 13px;
+  color: rgba(226, 232, 255, 0.8);
+  margin: 0;
+  max-width: 56ch;
+  line-height: 1.5;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── 深色模式微调 ─────────────────────────────────────────── */
+:global([data-theme='dark']) .header {
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ── 响应式 ─────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .header {
+    padding: 18px 18px;
+    border-radius: 15px;
+  }
+  .headerTitle {
+    font-size: 20px;
+  }
+  .headerTitle :global(.anticon) {
+    font-size: 18px;
+  }
+  .header::after {
+    left: 18px;
+    right: 18px;
+  }
+}

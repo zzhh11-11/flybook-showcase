@@ -1,0 +1,653 @@
+.layout {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(79,70,229,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(139,92,246,0.02) 0%, transparent 50%),
+    linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 50%, #F8FAFC 100%);
+  background-attachment: fixed;
+}
+
+/* ══════════════════════════════════════════
+   Header
+   ══════════════════════════════════════════ */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  padding: 0 36px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.header:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.headerScrolled {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.headerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  /* DEFECT D-10: 页头必须能容纳"导航自然宽度 + 用户区"，不允许撑出视口。
+     注意不能在这里用 overflow:hidden 兜底——它会把右侧语言按钮裁掉（实测
+     820px 下 EN 按钮被切在可视区外）。真正的空间分配靠断点收紧间距与
+     隐藏次要信息，见下方 media query。 */
+  min-width: 0;
+  gap: 12px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  /* DEFECT D-10: 不能让导航"收缩"——antd Menu 一旦分到比内容窄的宽度，
+     就会把溢出项折叠进 "..."（opacity 变 0 但仍占位），导致链接重叠、点击错位。
+     正确做法是让 headerLeft 保持内容自然宽度，由断点收紧间距使其放得下。 */
+  flex: 0 0 auto;
+}
+
+/* ── Logo ── */
+.headerTitle {
+  font-size: 21px;
+  font-weight: 700;
+  color: #0F172A;
+  cursor: pointer;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  position: relative;
+}
+
+.headerTitle:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.headerTitleAccent {
+  color: #F59E0B;
+  background: linear-gradient(135deg, #D97706, #F59E0B, #FBBF24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Navigation Menu ── */
+.headerMenu {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border-bottom: none;
+  /* DEFECT D-10: 这里不要加 overflow-x:auto —— antd 的 Menu 内部自带
+     overflow:hidden 与测量逻辑，外层再设滚动容器会让其后几项的定位计算错乱
+     （实测 900px 下第 4 项起 x 回退到与第 1 项相同，造成链接重叠、点击错位）。
+     收缩交由 .headerLeft 的 min-width:0 + 断点收紧间距完成。 */
+}
+
+.headerMenu :global(.ant-menu-item) {
+  color: #475569 !important;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 0 16px !important;
+  border-radius: 10px;
+  margin: 0 3px !important;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.headerMenu :global(.ant-menu-item:hover) {
+  color: #4F46E5 !important;
+  background: #F1F5F9 !important;
+}
+
+/* ── Active nav item ── */
+.headerMenu :global(.ant-menu-item-selected) {
+  color: #4F46E5 !important;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%) !important;
+  font-weight: 600 !important;
+}
+
+.headerMenu :global(.ant-menu-item-selected::after) {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 16px;
+  right: 16px;
+  height: 2.5px;
+  background: linear-gradient(90deg, #D97706, #F59E0B, #FBBF24);
+  border-radius: 2px;
+  transform: scaleX(1);
+  transition: transform 0.25s ease;
+}
+
+/* ── Horizontal menu underline hidden ── */
+.headerMenu :global(.ant-menu-horizontal) {
+  border-bottom: none;
+}
+
+.headerMenu :global(.ant-menu-horizontal::after) {
+  display: none;
+}
+
+/* ── Mobile Menu Button ── */
+.menuButton {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  color: #475569 !important;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menuButton:hover {
+  color: #4F46E5 !important;
+  background: #F1F5F9 !important;
+}
+
+/* ══════════════════════════════════════════
+   Header Right / User Area
+   ══════════════════════════════════════════ */
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* DEFECT D-10: 用户区保持可见，但允许在极窄时收缩，避免把导航挤到折叠。 */
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* ── Notification Bell ── */
+.notifIcon {
+  font-size: 18px;
+  color: #64748B;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 9px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notifIcon:hover {
+  color: #4F46E5;
+  background: linear-gradient(135deg, #F1F5F9 0%, #EEF2FF 100%);
+  transform: scale(1.1);
+}
+
+.notifIcon:active {
+  transform: scale(0.95);
+}
+
+/* ── Badge positioning fix ── */
+.headerRight :global(.ant-badge) {
+  display: flex;
+  align-items: center;
+}
+
+.headerRight :global(.ant-badge .ant-badge-count) {
+  box-shadow: 0 0 0 2px #FFFFFF;
+  font-weight: 600;
+  font-size: 10px;
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #EF4444 0%, #F87171 100%);
+  border: none;
+}
+
+/* ── User Button ── */
+.userBtn {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px !important;
+  border-radius: 12px !important;
+  color: #0F172A !important;
+  font-weight: 500;
+  font-size: 14px;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-left: 4px;
+}
+
+.userBtn:hover {
+  background: linear-gradient(135deg, #F1F5F9 0%, #EEF2FF 100%) !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
+}
+
+/* ── Member Tag ── */
+.memberTag {
+  font-size: 10px !important;
+  line-height: 18px !important;
+  padding: 0 7px !important;
+  border-radius: 5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px;
+  border: none;
+  margin-left: 2px;
+}
+
+/* ── Auth Buttons (login / logout) ── */
+.authBtn {
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 16px !important;
+  border-radius: 12px !important;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-left: 4px;
+}
+
+.authBtn:hover {
+  opacity: 0.85;
+  background: linear-gradient(135deg, #F1F5F9 0%, #EEF2FF 100%) !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
+}
+
+/* ── Language Switcher ── */
+.langBtn {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  color: #64748B !important;
+  background: transparent;
+  border: 1.5px solid #E2E8F0;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  letter-spacing: 0.3px;
+  margin-left: 8px;
+}
+
+.langBtn:hover {
+  color: #4F46E5 !important;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%) !important;
+  border-color: #C7D2FE !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
+}
+
+/* ── Register Button ── */
+.registerBtn {
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  height: 40px !important;
+  padding: 0 24px !important;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+  margin-left: 6px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.registerBtn:hover {
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  transform: translateY(-2px);
+}
+
+.registerBtn:active {
+  transform: translateY(0);
+}
+
+/* ══════════════════════════════════════════
+   Content Area
+   ══════════════════════════════════════════ */
+.content {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px 36px 0;
+  min-height: calc(100vh - 130px);
+}
+
+.contentInner {
+  height: 100%;
+}
+
+/* ── Mobile padding for bottom nav ── */
+.contentMobile {
+  /* Base: no extra padding */
+}
+
+/* ══════════════════════════════════════════
+   Footer
+   ══════════════════════════════════════════ */
+.footer {
+  text-align: center;
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+  padding: 32px 36px;
+  background: transparent;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  border-top: 1px solid #F1F5F9;
+}
+
+.footer::before {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4F46E5, #6366F1, #60A5FA);
+  margin: 0 auto 18px;
+  opacity: 0.5;
+}
+
+/* ══════════════════════════════════════════
+   Auth Pages (no header/footer)
+   ══════════════════════════════════════════ */
+.authPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #F0F5FF 0%, #FAFBFC 40%, #F8FAFC 100%);
+}
+
+:global([data-theme="dark"]) .authPage {
+  background: linear-gradient(160deg, #0F172A 0%, #1E293B 40%, #1E3A5F 100%);
+}
+
+/* ══════════════════════════════════════════
+   Drawer Menu
+   ══════════════════════════════════════════ */
+.drawer :global(.ant-drawer-body) {
+  padding: 16px;
+}
+
+.drawerMenu {
+  border-right: none;
+}
+
+.drawerMenu :global(.ant-menu-item) {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.drawerMenu :global(.ant-menu-item:hover) {
+  color: #4F46E5 !important;
+  background: #F1F5F9 !important;
+}
+
+.drawerMenu :global(.ant-menu-item-selected) {
+  color: #4F46E5 !important;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%) !important;
+  font-weight: 600 !important;
+}
+
+/* ══════════════════════════════════════════
+   Responsive
+   ══════════════════════════════════════════ */
+/* ── Tablet / small laptop (769–1360px) ──────────────────────────────
+   DEFECT D-10: 此前只有 ≤768px 的断点，769px 以上立刻恢复完整桌面导航，
+   而 Logo + 6 项导航 + 用户区 的最小宽度超出视口，实测 800–1280px 均溢出
+   （最严重 820px 处达 509px）。这里逐步收紧间距，让页头在这个区间仍然
+   放得下；导航本身允许横向滚动，绝不会把右侧用户区顶出屏幕。 */
+@media (max-width: 1360px) {
+  .headerLeft {
+    gap: 20px;
+  }
+
+  .headerMenu :global(.ant-menu-item) {
+    padding: 0 10px !important;
+    margin: 0 1px !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .headerLeft {
+    gap: 12px;
+  }
+
+  .headerMenu :global(.ant-menu-item) {
+    padding: 0 8px !important;
+    font-size: 13px;
+  }
+
+  .headerRight {
+    gap: 2px;
+  }
+
+  /* DEFECT D-10: 这个区间右侧用户区（用户名 226px + 退出 84px）挤占了导航
+     所需宽度，antd 的 overflow 逻辑会把第 4 项起折叠进 "..." 且 opacity:0，
+     造成链接重叠、点击错位。这里把用户区收敛为图标（功能不变，仍在悬停/点击
+     的下拉里可达），把空间还给导航。 */
+  .userName,
+  .userMemberTag,
+  .userMiles,
+  .logoutLabel {
+    display: none;
+  }
+
+  /* 语言切换按钮在窄屏只保留图标，避免顶出视口。 */
+  .langLabel {
+    display: none;
+  }
+
+  .headerRight :global(.ant-btn) {
+    padding-inline: 6px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .header {
+    padding: 0 10px;
+  }
+
+  .headerMenu :global(.ant-menu-item) {
+    padding: 0 5px !important;
+    margin: 0 !important;
+    font-size: 12px;
+  }
+
+  .headerMenu :global(.ant-menu-item .anticon) {
+    margin-inline-end: 4px;
+    font-size: 13px;
+  }
+
+  /* Logo 只保留文字主体，右侧区域进一步压缩到纯图标。 */
+  .headerTitle {
+    font-size: 17px;
+  }
+
+  .headerRight :global(.ant-btn) {
+    padding-inline: 4px !important;
+  }
+
+  .headerRight :global(.ant-btn .anticon) {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 12px;
+    height: 58px;
+  }
+
+  .headerInner {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .headerLeft {
+    gap: 12px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .headerTitle {
+    font-size: 17px;
+  }
+
+  /* Hide desktop header menu on mobile (BottomNav handles navigation) */
+  .headerMenu {
+    display: none;
+  }
+
+  .menuButton {
+    display: inline-flex;
+    padding: 7px 10px !important;
+  }
+
+  .headerRight {
+    gap: 4px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  /* 缩小右侧按钮,防止窄屏溢出 (NEW-BUG-3) */
+  .authBtn {
+    padding: 5px 10px !important;
+    font-size: 13px;
+    margin-left: 2px;
+  }
+
+  .registerBtn {
+    padding: 0 14px !important;
+    font-size: 13px !important;
+    height: 34px !important;
+    margin-left: 2px;
+  }
+
+  .userBtn {
+    padding: 5px 10px !important;
+    font-size: 13px;
+    margin-left: 2px;
+    max-width: 140px;
+    overflow: hidden;
+  }
+
+  .userBtn > :global(span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .langBtn {
+    font-size: 11px !important;
+    padding: 5px 8px !important;
+    margin-left: 4px;
+  }
+
+  .content {
+    padding: 24px 16px 0;
+  }
+
+  /* Extra bottom padding to account for BottomNav height + safe area */
+  .contentMobile {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer {
+    padding: 24px 16px;
+    /* Add bottom padding so footer content is not hidden behind BottomNav */
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 480px) {
+  /* 隐藏语言切换(次要功能),保留登录/注册主操作 (NEW-BUG-3) */
+  .langBtn {
+    display: none;
+  }
+
+  /* 进一步缩小注册按钮 */
+  .registerBtn {
+    padding: 0 12px !important;
+    font-size: 12px !important;
+  }
+
+  .headerLeft {
+    gap: 8px;
+  }
+
+  .header {
+    padding: 0 10px;
+  }
+}
+
+/* Public pages share one alignment from the wordmark to the booking panel. */
+.layout {background:var(--fb-page);}
+.layout .header {height:72px;padding:0 var(--fb-edge); background:var(--color-surface); border:0;box-shadow:0 1px 0 #102d4510;backdrop-filter:none}
+.headerInner {max-width:var(--fb-width);gap:20px}
+.headerLeft {flex:1;gap:clamp(28px,3.3vw,56px)}
+.header a.headerTitle,.header a.headerTitle:hover {display:inline-flex;align-items:center;flex-shrink:0;gap:6px;font:750 26px/1 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-1.05px;color:var(--fb-deep);transform:none}
+.headerTitle img {display:block;width:40px;height:auto}
+.headerLeft .headerMenu {flex:1;min-width:0;display:flex;background:none!important;border:0;line-height:72px;gap:clamp(3px,.6vw,12px)}
+.headerMenu :global(.ant-menu-item .anticon) {display:none}
+.headerMenu :global(.ant-menu-item .ant-menu-title-content) {margin-inline-start:0!important}
+.headerMenu :global(.ant-menu-item) {border-radius:0!important;height:72px!important;line-height:72px!important;padding-inline:12px!important; margin:0!important;font-size:15px!important;color:var(--fb-deep)!important}
+.headerMenu :global(.ant-menu-item:hover),.headerMenu :global(.ant-menu-item-selected) {background:transparent!important;color:var(--fb-tide)!important;}
+.headerMenu :global(.ant-menu-item-selected)::after {border-bottom:3px solid var(--fb-tide)!important;inset-inline:12px!important;bottom:0!important;}
+.headerMenu :global(.ant-menu-item-selected) a {color:var(--fb-tide)!important;font-weight:650;}
+.headerRight {gap:8px;}
+.headerRight .langBtn,.headerRight .authBtn,.headerRight .registerBtn,.headerRight .userBtn {height:40px!important;min-height:40px;font-size:14px!important;border-radius:9px!important;box-shadow:none!important}
+.header .headerRight .langBtn {padding-inline:10px!important;border-color:transparent!important;background:none;color:var(--fb-muted)}
+.headerRight .authBtn {color:var(--fb-deep);padding-inline:14px!important}
+.headerRight .registerBtn {padding-inline:23px!important;letter-spacing:normal}
+.header .headerRight .userBtn {max-width:220px;overflow:hidden}
+.userBtn .userName {max-width:114px}
+.content {max-width:calc(var(--fb-width) + 2 * var(--fb-edge));padding:28px var(--fb-edge) 0;}
+.homeCanvas {width:100%;background:var(--color-surface);color:var(--fb-deep);}
+.homeLayout .header {position:fixed;inset:0 0 auto;width:100%;}
+.homeLayout .headerInner {width:100%;}
+.homeLayout .header {box-shadow:0 1px 0 #173f5515}
+.homeLayout :global(.ant-alert-banner) {margin-top:72px}
+.homeLayout .headerMenu :global(.ant-menu-item-selected)::after {border-bottom-width:2px!important}
+.homeLayout .headerRight .registerBtn {border-radius:7px}
+.layout .footer {background:var(--color-surface);border-top:1px solid var(--fb-line);color:var(--fb-muted);font-size:13px;}
+.footer::before {display:none}
+@media(max-width:1240px){
+  .headerLeft{gap:20px}
+  .headerRight{gap:2px}
+  .header .headerMenu :global(.ant-menu-item){padding-inline:9px!important;font-size:14px!important}
+  .userMemberTag,.userMiles{display:none!important}
+  .headerRight .userBtn{padding-inline:6px!important}
+}
+@media(max-width:999px){
+  .layout .header{height:62px;padding-inline:var(--fb-edge);}
+  .headerLeft .headerMenu {display:none}
+  .headerLeft .menuButton{display:inline-flex;align-items:center;justify-content:center;order:-1;padding:0!important;font-size:18px;color:var(--fb-deep);width:44px;height:44px;margin-left:-10px}
+  .headerLeft {gap:6px;flex:0 0 auto;}
+  .header a.headerTitle,.header a.headerTitle:hover{font-size:23px;gap:4px;}
+  .headerTitle img{width:34px}
+  .headerRight .langBtn,.headerRight .authBtn,.headerRight .registerBtn,.headerRight .userBtn {min-height:44px}
+  .content:not(.homeCanvas){padding:20px 18px 80px}
+}
+@media(max-width:640px){
+  .headerRight .userBtn .userName,.headerRight .logoutLabel{display:none!important}
+  .headerRight .authBtn,.header .headerRight .registerBtn {font-size:14px!important;padding-inline:12px!important;}
+  .headerInner{gap:6px}
+  .userBtn,.headerRight .authBtn {margin:0}
+  .headerLeft{gap:0}
+  .layout .header{padding-inline:16px}
+  .content:not(.homeCanvas){padding:16px 12px 80px}
+}
+.chatAnchor { display:flex; align-items:center; }
+.chatAnchor button { color:var(--fb-tide); padding:0; width:40px; height:44px; font-size:20px; }
+@media(max-width:359px){
+  .header:has(.chatAnchor) a.headerTitle { font-size:0!important; gap:0; }
+}
+@media(max-width:380px){
+  .header a.headerTitle,.header a.headerTitle:hover{font-size:20px}
+  .headerTitle img {width:28px}
+  .headerRight .authBtn,.header .headerRight .registerBtn{padding-inline:8px!important}
+}

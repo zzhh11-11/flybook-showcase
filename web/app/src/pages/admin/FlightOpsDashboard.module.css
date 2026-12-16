@@ -1,0 +1,157 @@
+.container {
+  width: 100%;
+}
+
+.kpiCard {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.kpiCard:hover {
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.08);
+  transform: translateY(-2px);
+}
+
+.sectionCard {
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  height: 100%;
+}
+
+.sectionCard :global(.ant-card-head) {
+  border-bottom: 1px solid #e2e8f0;
+  min-height: auto;
+  padding: 16px 20px;
+}
+
+.sectionCard :global(.ant-card-body) {
+  padding: 20px;
+}
+
+.emptyText {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  color: #64748B;
+  font-size: 13px;
+  text-align: center;
+}
+
+.centerSpin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+}
+
+.taskList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.taskCard {
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.taskHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.taskId {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  word-break: break-all;
+  max-width: 75%;
+}
+
+.taskStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.taskSuccess {
+  color: #059669;
+}
+
+.taskFailed {
+  color: #dc2626;
+}
+
+.taskErrors {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.taskErrorItem {
+  font-size: 12px;
+  color: #991b1b;
+  word-break: break-word;
+}
+
+.qualityBlock {
+  margin-top: 20px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.blockTitle {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.chartContainer {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .sectionCard :global(.ant-card-body) {
+    padding: 16px;
+  }
+
+  .taskHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .taskId {
+    max-width: 100%;
+  }
+
+  .taskStats {
+    flex-direction: column;
+    gap: 6px;
+  }
+}

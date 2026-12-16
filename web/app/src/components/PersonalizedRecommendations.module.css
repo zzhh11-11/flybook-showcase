@@ -1,0 +1,90 @@
+.section {
+  margin-bottom: 24px;
+}
+
+.block {
+  margin-bottom: 24px;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.headerIcon {
+  font-size: 18px;
+  color: #4F46E5;
+}
+
+.headerTitle {
+  margin: 0 !important;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.headerTag {
+  font-size: 11px;
+  padding: 0 8px;
+  border-radius: 10px;
+  /* WCAG AA：AntD orange 预设 #d46b08 在 #fff7e6 上仅 3.33:1 */
+  color: #AD4E00 !important;
+}
+
+.recentCard,
+.suggestCard {
+  border-radius: 12px;
+  border: 1px solid #E8ECF1;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.recentCard:hover,
+.suggestCard:hover {
+  border-color: #4F46E5;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+  transform: translateY(-2px);
+}
+
+.suggestCardHighlight {
+  background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 100%);
+  border-color: #FCD34D;
+}
+
+.routeLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.city {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.arrow {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.meta {
+  font-size: 11px;
+  color: #64748B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}

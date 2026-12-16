@@ -1,0 +1,45 @@
+.wrap {
+  margin-bottom: 16px;
+}
+
+.card {
+  height: 100%;
+}
+
+.card :global(.ant-card-head-title) {
+  font-size: 13px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Segmented 未选中项默认 #64748B on #F1F5F9 仅 4.34:1 */
+.header :global(.ant-segmented-item-label) {
+  color: #475569;
+}
+
+.deltas {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.deltaGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.deltaTag {
+  font-size: 11px;
+  margin: 0;
+}

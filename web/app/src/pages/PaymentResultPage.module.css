@@ -1,0 +1,87 @@
+/* ═══════════════════════════════════════════════════════════════════
+   支付结果页（/payment/result）
+   视觉语言与全站「夜航·航空图」一致：mono kicker 页头 + 白色结果卡。
+   替代此前直接依赖 antd 默认 Result 的写法。
+   ═══════════════════════════════════════════════════════════════════ */
+
+.container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px 56px;
+}
+
+.inner {
+  width: 100%;
+  max-width: 720px;
+}
+
+/* ── 页头 ── */
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 6px;
+}
+
+.pageTitle {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  color: #0F172A !important;
+  letter-spacing: -0.03em !important;
+  margin: 0 !important;
+  line-height: 1.15 !important;
+}
+
+/* ── 结果卡 ── */
+.resultCard {
+  border-radius: 20px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-md);
+  padding: 28px 20px;
+}
+
+.resultCard :global(.ant-result) {
+  padding: 24px 0 16px;
+}
+
+.resultCard :global(.ant-result-title) {
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.resultCard :global(.ant-result-subtitle) {
+  color: #64748B;
+}
+
+.resultCard :global(.ant-descriptions-view) {
+  border-radius: 12px;
+}
+
+.resultCard :global(.ant-descriptions-item-label) {
+  font-weight: 500;
+  color: #475569;
+}
+
+/* ── 移动端 ── */
+@media (max-width: 768px) {
+  .container {
+    padding: 20px 12px 40px;
+  }
+  .pageTitle {
+    font-size: 28px !important;
+  }
+}

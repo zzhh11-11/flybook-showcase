@@ -1,0 +1,200 @@
+/* ── Container ─────────────────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+}
+
+.autoRefreshLabel {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+/* ── KPI Section ──────────────────────────────────────────────────────────── */
+.kpiSection {
+  margin-bottom: 8px;
+}
+
+.kpiRow {
+  margin-bottom: 16px;
+}
+
+/* ── Section Card ─────────────────────────────────────────────────────────── */
+.sectionCard {
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.25s ease;
+}
+
+.sectionCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.sectionCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 16px 20px;
+  min-height: auto;
+}
+
+.sectionCard :global(.ant-card-head-title) {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.sectionCard :global(.ant-card-body) {
+  padding: 20px;
+}
+
+.sectionCard :global(.ant-card-extra) {
+  padding: 0;
+}
+
+/* ── Chart Container ──────────────────────────────────────────────────────── */
+.chartContainer {
+  width: 100%;
+  height: 320px;
+}
+
+.centerSpin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.emptyText {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  color: #94A3B8;
+  font-size: 14px;
+}
+
+/* ── Ranking List ─────────────────────────────────────────────────────────── */
+.rankingItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.rankingItem:last-child {
+  border-bottom: none;
+}
+
+.rankBadge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rankGold {
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+  color: #FFFFFF;
+}
+
+.rankSilver {
+  background: linear-gradient(135deg, #94A3B8 0%, #CBD5E1 100%);
+  color: #FFFFFF;
+}
+
+.rankBronze {
+  background: linear-gradient(135deg, #B45309 0%, #D97706 100%);
+  color: #FFFFFF;
+}
+
+.rankNormal {
+  background: #F1F5F9;
+  color: #64748B;
+}
+
+.rankingName {
+  width: 110px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0F172A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankingProgress {
+  flex: 1;
+  min-width: 0;
+}
+
+.rankingValue {
+  width: 90px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  text-align: right;
+}
+
+/* ── Todo Cards ───────────────────────────────────────────────────────────── */
+.todoCard {
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  cursor: pointer;
+  height: 100%;
+}
+
+.todoCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.todoHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.todoIcon {
+  font-size: 18px;
+}
+
+.todoTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748B;
+}
+
+.todoValue {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.todoFooter {
+  font-size: 11px;
+  /* #94A3B8 在白底只有 2.56:1，11px 下几乎看不见 */
+  color: #64748B;
+  margin-top: 4px;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .rankingName {
+    width: 80px;
+    font-size: 12px;
+  }
+
+  .rankingValue {
+    width: 70px;
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,146 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #F1F5F9;
+  background: linear-gradient(180deg, #FAFBFC 0%, #FFFFFF 100%);
+}
+
+.headerTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.countTag {
+  font-weight: 500;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.scroll {
+  flex: 1;
+  padding: 8px 12px 12px;
+}
+
+.scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: #E2E8F0;
+  border-radius: 3px;
+}
+.scroll::-webkit-scrollbar-thumb:hover {
+  background: #CBD5E1;
+}
+
+.empty {
+  padding: 32px 0;
+}
+
+.eventRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-bottom: 1px solid #F1F5F9;
+  transition: background 0.2s ease;
+}
+
+.eventRow:last-child {
+  border-bottom: none;
+}
+
+.eventRow:hover {
+  background: #F8FAFC;
+  border-radius: 8px;
+}
+
+.iconCircle {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  color: #FFFFFF !important;
+}
+
+.eventBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.eventHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.eventTitle {
+  font-size: 13px;
+  color: #0F172A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.typeTag {
+  font-size: 10px;
+  padding: 0 6px;
+  border-radius: 4px;
+  margin: 0;
+}
+
+.eventDescription {
+  display: block;
+  font-size: 12px;
+  color: #64748B;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eventTime {
+  font-size: 11px;
+  color: #64748B;
+  text-align: right;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.eventTimeAbs {
+  font-size: 10px;
+  /* #CBD5E1 在白底只有 1.48:1，等于不可见；用次要文字色保持在信息层级的最低档 */
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .header {
+    padding: 10px 12px;
+  }
+  .scroll {
+    padding: 6px 8px 8px;
+  }
+  .eventRow {
+    padding: 8px 6px;
+  }
+}

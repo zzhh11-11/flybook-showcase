@@ -1,0 +1,205 @@
+# ==========================================================================
+# Production Profile Configuration
+# ==========================================================================
+# Activated via: SPRING_PROFILES_ACTIVE=prod
+# Override any setting via environment variables.
+
+spring:
+  devtools:
+    restart:
+      enabled: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  # ---- Read-Write Splitting (Production) ----
+  # Uses Spring AbstractRoutingDataSource with two HikariCP pools.
+  # Write (primary): mysql:3306 — INSERT/UPDATE/DELETE
+  # Read  (replica): mysql-slave:3307 — SELECT, with automatic fallback to write
+  datasource:
+    # TLS Configuration: In production, always use SSL/TLS encrypted connections.
+    # Set useSSL=true and allowPublicKeyRetrieval=false to prevent MITM attacks.
+    # Ensure your MySQL server has TLS certificates configured (requiresConnections=1 on server side).
+    # If using a self-signed or internal CA, configure trustCertificateKeyStoreUrl/Password accordingly.
+    write:
+      url: jdbc:mysql://flight-mysql:3306/flight_booking?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowPublicKeyRetrieval=false&requireSSL=true&verifyServerCertificate=true&serverTimezone=Asia/Shanghai&cachePrepStmts=true&useServerPrepStmts=true&cacheCallableStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&connectTimeout=10000&socketTimeout=60000
+      # SECURITY: DB_USERNAME and DB_PASSWORD must be set via Kubernetes secrets or environment variables.
+      # No default value — startup will fail if they are missing.
+      username: ${DB_USERNAME:}
+      password: ${DB_PASSWORD:}
+      hikari:
+        # ---- Pool Sizing ----
+        # Formula: (core_count * 2) + effective_spindle_count
+        # For 4-core with SSD: (4 * 2) + 1 = 9. Rounded up to 10.
+        # Scale with expected concurrency. 20-50 is typical for web apps.
+        maximum-pool-size: 250
+        # Connections kept warm for burst handling. Set to 50-75% of max.
+        minimum-idle: 30
+        # SubTask 9.5: 启动时预热连接池，避免冷启动高并发竞争
+        initialize-at-startup: true
+        # ---- Timeout & Lifecycle ----
+        # Time (ms) before an idle connection is evicted.
+        # Must be shorter than MySQL wait_timeout (default 8h).
+        idle-timeout: 600000
+        # Time (ms) waiting for a connection before throwing an exception.
+        # 30s is generous; failing fast under load is usually preferred (5-10s).
+        connection-timeout: 30000
+        # Max lifetime of connections in the pool. Set 30-60 min below MySQL wait_timeout.
+        # Expired connections are evicted at next getConnection attempt.
+        max-lifetime: 1800000
+        # ---- Keepalive ----
+        # Ping DB every 5 min to prevent idle connections from being closed.
+        # Must be less than MySQL wait_timeout. Disabled when set to 0.
+        keepalive-time: 300000
+        # ---- Validation ----
+        # Time (ms) for validation queries to complete.
+        validation-timeout: 5000
+        # Time (ms) before a borrowed connection is considered leaked.
+        # Set 0 to disable. In production, set to detect leaks without too many false positives.
+        leak-detection-threshold: 30000
+        # MySQL JDBC driver is reliable for isValid() — connection-test-query is optional.
+        # Only needed when using connection pool proxies (e.g., PgBouncer, ProxySQL).
+        connection-test-query: ""
+        # ---- Pool Identity ----
+        pool-name: FlightHikariCP-WRITE
+    # Read replica: same TLS requirements as the write datasource.
+    read:
+      url: jdbc:mysql://flight-mysql-slave:3306/flight_booking?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowPublicKeyRetrieval=false&requireSSL=true&verifyServerCertificate=true&serverTimezone=Asia/Shanghai&cachePrepStmts=true&useServerPrepStmts=true&cacheCallableStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&connectTimeout=10000&socketTimeout=60000
+      username: ${DB_USERNAME:}
+      password: ${DB_PASSWORD:}
+      hikari:
+        # ---- Pool Sizing (Read) ----
+        # Reads are typically 2-5x more frequent than writes. Size read pool accordingly.
+        # Formula: (core_count * 2) + effective_spindle_count
+        maximum-pool-size: 50
+        minimum-idle: 25
+        # SubTask 9.5: 启动时预热连接池，避免冷启动高并发竞争
+        initialize-at-startup: true
+        # ---- Timeout & Lifecycle ----
+        idle-timeout: 600000
+        connection-timeout: 30000
+        max-lifetime: 1800000
+        # ---- Keepalive ----
+        keepalive-time: 300000
+        # ---- Validation ----
+        validation-timeout: 5000
+        leak-detection-threshold: 30000
+        connection-test-query: ""
+        pool-name: FlightHikariCP-READ
+
+  # ---- Redis (Production) ----
+  data:
+    redis:
+      host: ${REDIS_HOST:flight-redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 4
+          enabled: true
+
+# ---- MyBatis-Plus (Production Logging) ----
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+# ---- Logging (Production) ----
+logging:
+  level:
+    com.flight: info
+    com.zaxxer.hikari: warn    # HikariCP at WARN to catch pool exhaustion
+    org.mybatis: warn
+
+# ---- Actuator: restricted exposure in prod ----
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: always
+  health:
+    circuitbreakers:
+      enabled: true
+    ratelimiters:
+      enabled: true
+    mail:
+      enabled: false
+    elasticsearch:
+      enabled: false
+  tracing:
+    sampling:
+      probability: 0.1          # 10% sampling in production
+
+# ---- Authentication Cookies ----
+auth:
+  cookie:
+    secure: true
+
+# ---- Flight Application ----
+flight:
+  # CORS: production must explicitly configure allowed origins.
+  # Default empty list rejects all cross-origin direct backend access.
+  cors:
+    allowed-origins: ""
+  mock:
+    enabled: false
+  search:
+    es-enabled: ${FLIGHT_SEARCH_ES_ENABLED:true}
+
+# ---- File Storage (S3 / MinIO compatible) ----
+# Override base config for production environment.
+# MinIO endpoint for local docker-compose; replace with real S3 endpoint
+# (e.g. https://s3.amazonaws.com) or Alibaba OSS endpoint for production.
+storage:
+  s3:
+    endpoint: ${STORAGE_ENDPOINT:http://minio:9000}
+    # SECURITY: STORAGE_ACCESS_KEY and STORAGE_SECRET_KEY must be set via environment variables.
+    # No default value — deployment will fail if they are missing.
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    bucket: ${STORAGE_BUCKET:flight-booking}
+    region: ${STORAGE_REGION:us-east-1}
+    presigned-url-expiration-seconds: 3600
+    max-file-size: ${STORAGE_MAX_FILE_SIZE:10485760}
+    allowed-extensions: jpg,jpeg,png,pdf,csv,xlsx
+
+# ---- Server ----
+server:
+  error:
+    include-stacktrace: never
+  # Undertow / Tomcat thread pool (embedded server tuning)
+  # V7 perf fix: 200 → 600 (match dev profile; align with HikariCP max=200)
+  tomcat:
+    threads:
+      max: 600
+      min-spare: 50
+    max-connections: 8192
+    accept-count: 100
+    connection-timeout: 30000
+
+# ---- SMS (production) ----
+# 通过 SMS_PROVIDER 环境变量选择服务商:
+#   aliyun - 阿里云短信（需企业认证）
+#   pnvs   - 阿里云号码认证（个人认证即可）
+#   duanxinbao - 短信宝
+# Required environment variables (must be set in production):
+#   ALIYUN_SMS_ACCESS_KEY_ID / ALIYUN_SMS_ACCESS_KEY_SECRET / ALIYUN_SMS_SIGN_NAME / ALIYUN_SMS_TEMPLATE_CODE
+#   PNVS_SMS_ACCESS_KEY_ID / PNVS_SMS_ACCESS_KEY_SECRET / PNVS_SMS_SIGN_NAME / PNVS_SMS_TEMPLATE_CODE / PNVS_SMS_SCHEME_NAME
+sms:
+  provider: ${SMS_PROVIDER:aliyun}
+
+# ---- 候补功能配置（生产环境） ----
+# 对应 com.flight.config.WaitlistProperties，供 WaitingService / WaitlistCleanupTask 使用。
+waitlist:
+  # 默认候补通知确认窗口（分钟），用户未自定义时使用此值
+  default-timeout-minutes: 30
+  # 单航班候补队列最大人数
+  max-queue-size: 50
+  # 过期候补记录清理 cron 表达式（默认每分钟执行）
+  cleanup-cron: "0 * * * * *"

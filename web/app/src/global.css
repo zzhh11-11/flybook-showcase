@@ -1,0 +1,634 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Global Design System �?Refined & Modern
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── CSS Custom Properties ─────────────────────────────────────────── */
+:root {
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* Colors */
+  --color-primary: #4F46E5;
+  --color-primary-hover: #4338CA;
+  --color-primary-light: #E0E7FF;
+  --color-primary-bg: #EEF2FF;
+  --color-accent: #F59E0B; /* 航空琥珀 accent，与 hero/订单/支付/会员琥珀信号色统一 */
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --color-bg: #EDF2F9; /* 傍晚空色的冷蓝底，比原 #F1F5F9 略冷更贴合航空主题 */
+  --color-surface: #FFFFFF;
+  --color-surface-hover: #F8FAFC;
+  --color-text: #0F172A;
+  --color-text-secondary: #64748B;
+  --color-text-tertiary: #64748B;
+  --color-border: #E2E8F0;
+  --color-border-light: #F1F5F9;
+
+  /* ── 管理端「飞行驾驶舱」──
+     与站点的航空靛蓝 + 琥珀信号同源；供后台网格/面板/图表套用，
+     替代各页 ad-hoc 的颜色。 */
+  --deck-gradient: linear-gradient(140deg, #312E81 0%, #4338CA 22%, #4F46E5 48%, #1E1B4B 88%, #0B1121 100%);
+  --deck-surface: #FFFFFF;
+  --deck-surface-subtle: #F8FAFC;
+  --deck-border: #E6EAF2;
+  --deck-border-light: #EEF1F7;
+  --deck-text: #0F172A;
+  --deck-text-muted: #5B6B84;
+  --deck-heading: #16233B;
+  --deck-panel-shadow: 0 2px 10px rgba(24, 39, 75, 0.06), 0 1px 2px rgba(24, 39, 75, 0.04);
+  --deck-panel-shadow-hover: 0 16px 36px rgba(24, 39, 75, 0.10), 0 4px 12px rgba(24, 39, 75, 0.05);
+
+  /* 图表序列：indigo / sky / cyan / amber / emerald / purple / rose / slate */
+  --chart-indigo: #4F46E5;  --chart-indigo-fill: #EEF2FF;
+  --chart-sky: #0284C7;     --chart-sky-fill: #E0F2FE;
+  --chart-cyan: #0E7490;    --chart-cyan-fill: #CFFAFE;
+  --chart-amber: #B45309;   --chart-amber-fill: #FEF3C7;
+  --chart-emerald: #15803D; --chart-emerald-fill: #DCFCE7;
+  --chart-purple: #6D28D9;  --chart-purple-fill: #F1EFFE;
+  --chart-rose: #BE123C;    --chart-rose-fill: #FFE4E6;
+  --chart-slate: #334155;   --chart-slate-fill: #E2E8F0;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.03);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.03);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.04), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,.05), 0 4px 6px rgba(0,0,0,.04);
+  --shadow-xl: 0 20px 25px rgba(0,0,0,.06), 0 8px 10px rgba(0,0,0,.04);
+  --shadow-glow: 0 0 20px rgba(79,70,229,.12);
+  --shadow-card-hover: 0 12px 28px rgba(79,70,229,.08), 0 4px 10px rgba(0,0,0,.04);
+
+  /* Border Radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 400ms ease;
+  --transition-spring: 500ms cubic-bezier(.34,1.56,.64,1);
+
+  /* Typography */
+  --font-sans: system-ui, 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  /* 项目没有内置等宽字体文件，倒数第二项 'monospace' 在 Windows 上会落到
+     Courier New（带衬线），大号数字会很难看；这里显式列出各平台的等宽字。 */
+  --font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Fira Code',
+    'Cascadia Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+/* ── Dark Mode ───────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --color-bg: #080E1A; /* 更深傍晚空夜 */
+  --color-surface: #1A2332;
+  --color-surface-hover: #243044;
+  --color-text: #E2E8F0;
+  --color-text-secondary: #64748B;
+  --color-text-tertiary: #64748B;
+  --color-border: #2D3A4E;
+  --color-border-light: #243044;
+  --color-primary-bg: #1E2F50;
+  --color-primary-light: #2D4A80;
+
+  /* Deck panels: dark surfaces */
+  --deck-surface: #141D2F;
+  --deck-surface-subtle: #1A2439;
+  --deck-border: #2A3954;
+  --deck-border-light: #223148;
+  --deck-text: #ECEFF4;
+  --deck-text-muted: #94A3B8;
+  --deck-heading: #F1F5F9;
+  --deck-panel-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  --deck-panel-shadow-hover: 0 18px 40px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.3);
+
+  /* Chart fills — deeper tint for dark surfaces */
+  --chart-indigo-fill: #1E2F50;
+  --chart-sky-fill: #082F49;
+  --chart-cyan-fill: #083344;
+  --chart-amber-fill: #3A2A08;
+  --chart-emerald-fill: #0B2E1E;
+  --chart-purple-fill: #2A1B4A;
+  --chart-rose-fill: #4A1322;
+  --chart-slate-fill: #223347;
+
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.15);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.2);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.3);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,.35);
+  --shadow-xl: 0 20px 25px rgba(0,0,0,.4);
+  --shadow-glow: 0 0 30px rgba(99,102,241,.12);
+  --shadow-card-hover: 0 12px 28px rgba(99,102,241,.1), 0 4px 10px rgba(0,0,0,.2);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Reset & Base
+   ══════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+
+/* Standard fallback for antd's -webkit-text-decoration-skip reset.
+   antd 5 injects `a { -webkit-text-decoration-skip: objects }` (Safari-only);
+   provide the standard `text-decoration-skip` so link underlines behave
+   consistently across Chrome/Firefox/Edge once they ship support. */
+a { text-decoration-skip-ink: auto; }
+
+body {
+  font-family:var(--font-sans);
+  background:var(--color-bg);
+  color:var(--color-text);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+.page-loading {
+  display:flex; justify-content:center; align-items:center; min-height:40vh;
+}
+.not-found-page {
+  display:flex; align-items:center; justify-content:center; min-height:60vh;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────── */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--color-text-tertiary); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--color-text-secondary); }
+
+/* ── Selection ───────────────────────────────────────────────────── */
+::selection { background:rgba(79,70,229,.16); color:var(--color-text); }
+
+/* ── Focus ───────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Typography Utilities
+   ══════════════════════════════════════════════════════════════════════ */
+.text-gradient-primary {
+  background: linear-gradient(135deg, var(--color-primary), #6366F1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-accent {
+  background: linear-gradient(135deg, #F59E0B, #FBBF24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Spacing Utilities
+   ══════════════════════════════════════════════════════════════════════ */
+.gap-xs { gap: var(--space-xs); }
+.gap-sm { gap: var(--space-sm); }
+.gap-md { gap: var(--space-md); }
+.gap-lg { gap: var(--space-lg); }
+.gap-xl { gap: var(--space-xl); }
+
+.p-xs { padding: var(--space-xs); }
+.p-sm { padding: var(--space-sm); }
+.p-md { padding: var(--space-md); }
+.p-lg { padding: var(--space-lg); }
+.p-xl { padding: var(--space-xl); }
+
+.m-xs { margin: var(--space-xs); }
+.m-sm { margin: var(--space-sm); }
+.m-md { margin: var(--space-md); }
+.m-lg { margin: var(--space-lg); }
+.m-xl { margin: var(--space-xl); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Layout Utilities
+   ══════════════════════════════════════════════════════════════════════ */
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Visual Effect Utilities
+   ══════════════════════════════════════════════════════════════════════ */
+.glass {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.glass-dark {
+  background: rgba(15, 23, 42, 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: #fff;
+}
+
+.hover-lift {
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.hover-scale {
+  transition: transform var(--transition-fast);
+}
+
+.hover-scale:hover {
+  transform: scale(1.02);
+}
+
+.hover-scale:active {
+  transform: scale(0.98);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Ant Design — Deep Theming Overrides
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Layout flex fallback (CLS prevention) ──────────────────────────
+   antd v5 uses CSS-in-JS, which injects Layout styles at runtime. Before
+   the styles arrive, .ant-layout defaults to flex-direction: row, causing
+   Header/Content/Footer to render side-by-side. When the column direction
+   is injected moments later, Content snaps from a narrow right-aligned
+   strip to full width, producing a large layout shift (CLS ~0.47).
+   These static rules mirror antd's intended Layout structure so the page
+   renders correctly on first paint, eliminating the shift. */
+.ant-layout { display: flex; flex-direction: column; min-height: 100vh; }
+.ant-layout-header { flex: 0 0 auto; }
+.ant-layout-content { flex: auto; }
+.ant-layout-footer { flex: 0 0 auto; }
+
+/* ── Primary Button ──────────────────────────────────────────────── */
+.ant-btn-primary:enabled {
+  background:#007583 !important;
+  border:none !important;
+  box-shadow:none !important;
+  font-weight:600;
+  letter-spacing:.01em;
+  transition:all var(--transition-normal) !important;
+}
+.ant-btn-primary:enabled:hover {
+  background:#005e69 !important;
+  box-shadow:0 4px 14px rgba(0,117,131,.18) !important;
+  transform:translateY(-1px);
+}
+.ant-btn-primary:active { transform:translateY(0) scale(.98); }
+
+/* ── Default Button ──────────────────────────────────────────────── */
+.ant-btn-default {
+  border-radius:var(--radius-sm);
+  transition:all var(--transition-fast);
+}
+.ant-btn-default:hover {
+  border-color:var(--color-primary);
+  color:var(--color-primary);
+}
+
+/* ── Card ────────────────────────────────────────────────────────── */
+.ant-card {
+  border-radius:var(--radius-lg) !important;
+  border:1px solid var(--color-border) !important;
+  box-shadow:var(--shadow-sm);
+  transition:all var(--transition-normal);
+  background:var(--color-surface);
+}
+.ant-card-hoverable:hover {
+  border-color:var(--color-primary-light) !important;
+  box-shadow:var(--shadow-card-hover) !important;
+  transform:translateY(-2px);
+}
+.ant-card-head {
+  border-bottom:1px solid var(--color-border-light) !important;
+}
+
+/* ── Input & Select ──────────────────────────────────────────────── */
+.ant-input, .ant-input-affix-wrapper, .ant-picker,
+.ant-select-selector {
+  border-radius:var(--radius-sm) !important;
+  transition:all var(--transition-fast);
+  border-color:var(--color-border);
+}
+.ant-input:hover, .ant-input-affix-wrapper:hover, .ant-picker:hover,
+.ant-select-selector:hover { border-color:var(--color-primary-light); }
+.ant-input:focus, .ant-input-affix-wrapper-focused,
+.ant-picker-focused, .ant-select-focused .ant-select-selector {
+  border-color:var(--color-primary) !important;
+  box-shadow:0 0 0 3px rgba(79,70,229,.1) !important;
+}
+
+/* ── Tag ─────────────────────────────────────────────────────────── */
+.ant-tag {
+  border-radius:var(--radius-xs);
+  font-weight:500;
+  transition:all var(--transition-fast);
+}
+
+/* AntD 预设标签的前景色（#389e0d / #d48806 / #d46b08 …）在各自的浅底上
+   只有 2.7–4.0:1，达不到 WCAG AA。这里统一换成同色系里更深的文字色。
+   AntD 的样式在运行时注入到 <head> 末尾，同特异性下会覆盖静态样式，
+   所以必须带 !important；深色模式下 AntD 自己的配色已达标，故只在浅色下生效。 */
+html:not([data-theme='dark']) .ant-tag-green { color:#237804 !important; }
+html:not([data-theme='dark']) .ant-tag-gold { color:#874d00 !important; }
+html:not([data-theme='dark']) .ant-tag-orange { color:#ad4e00 !important; }
+html:not([data-theme='dark']) .ant-tag-cyan { color:#006d75 !important; }
+html:not([data-theme='dark']) .ant-tag-blue { color:#0958d9 !important; }
+html:not([data-theme='dark']) .ant-tag-geekblue { color:#1d39c4 !important; }
+html:not([data-theme='dark']) .ant-tag-purple { color:#531dab !important; }
+html:not([data-theme='dark']) .ant-tag-magenta { color:#9e1068 !important; }
+html:not([data-theme='dark']) .ant-tag-red { color:#a8071a !important; }
+html:not([data-theme='dark']) .ant-tag-volcano { color:#a13e0d !important; }
+html:not([data-theme='dark']) .ant-tag-lime { color:#4f6b00 !important; }
+/* 状态型标签（processing / success / warning / error）用的是另一套类名 */
+html:not([data-theme='dark']) .ant-tag-processing { color:#0958d9 !important; }
+html:not([data-theme='dark']) .ant-tag-success { color:#237804 !important; }
+html:not([data-theme='dark']) .ant-tag-warning { color:#874d00 !important; }
+html:not([data-theme='dark']) .ant-tag-error { color:#a8071a !important; }
+
+/* ── Segmented ───────────────────────────────────────────────────── */
+html:not([data-theme='dark']) .ant-segmented-item-label { color:#475569 !important; }
+html:not([data-theme='dark']) .ant-segmented-item-selected .ant-segmented-item-label { color:#0f172a !important; }
+
+/* AntD 链接按钮的默认 #1677ff 在白底只有 4.1:1。
+   后台表格里大量用 type="link" 渲染订单号之类的可点击文字，统一压深。 */
+html:not([data-theme='dark']) .ant-btn-link { color:#0958d9 !important; }
+html:not([data-theme='dark']) .ant-btn-link.ant-btn-dangerous { color:#b91c1c !important; }
+html:not([data-theme='dark']) .ant-btn-link:disabled,
+html:not([data-theme='dark']) .ant-btn-link.ant-btn-disabled { color:rgba(0,0,0,.25) !important; }
+
+/* type="text" / 默认按钮配 danger 时是纯文字 #ff4d4f（白底 3.26:1）。
+   实心 danger 按钮（ant-btn-primary）是白字彩底，不能用这条压深。 */
+html:not([data-theme='dark']) .ant-btn-dangerous:not(.ant-btn-primary) { color:#b91c1c !important; }
+
+/* Typography 的语义色（warning #faad14 白底仅 1.9:1）同样达不到 AA */
+html:not([data-theme='dark']) .ant-typography-warning { color:#874d00 !important; }
+html:not([data-theme='dark']) .ant-typography-success { color:#237804 !important; }
+html:not([data-theme='dark']) .ant-typography-danger { color:#a8071a !important; }
+
+/* ── Modal ───────────────────────────────────────────────────────── */
+.ant-modal-content {
+  border-radius:var(--radius-xl) !important;
+  overflow:hidden;
+  box-shadow:var(--shadow-xl);
+}
+.ant-modal-header { border-bottom:1px solid var(--color-border-light) !important; }
+.ant-modal-mask { backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+
+/* ── Table ───────────────────────────────────────────────────────── */
+.ant-table { border-radius:var(--radius-md); }
+.ant-table-thead > tr > th {
+  background:var(--color-bg) !important;
+  font-weight:600;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  /* 表头底色是 --color-bg(#F1F5F9)，次要文字色 #64748B 在上面只有 4.34:1，
+     12px 小字过不了 AA；表头统一用更深的 #475569（6.4:1）。 */
+  color:#475569 !important;
+}
+
+/* ── Tabs ────────────────────────────────────────────────────────── */
+.ant-tabs-tab {
+  transition:all var(--transition-fast);
+  border-radius:var(--radius-sm) var(--radius-sm) 0 0 !important;
+}
+.ant-tabs-tab:hover { color:var(--color-primary); }
+.ant-tabs-ink-bar { background:var(--color-primary) !important; height:3px !important; border-radius:2px; }
+
+/* ── Pagination ──────────────────────────────────────────────────── */
+.ant-pagination-item-active { border-color:var(--color-primary) !important; }
+.ant-pagination-item-active a { color:var(--color-primary) !important; }
+
+/* 页码由 utils/pagination.tsx 渲染成 <button> 而不再是 AntD 默认的
+   `<a rel="nofollow">`（无 href 的 <a> 无法被 Tab 聚焦，键盘用户翻不了页，
+   Lighthouse 也会判成不可抓取链接）。这里让按钮完全继承 li 的排版，
+   看起来与原样式一致，只额外补一个可见的焦点环。 */
+.ant-pagination-page-btn {
+  display:block;
+  width:100%;
+  min-width:24px;
+  height:100%;
+  padding:0 6px;
+  border:0;
+  border-radius:inherit;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  line-height:inherit;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  transition:color var(--transition-fast);
+}
+.ant-pagination-page-btn:hover { color:var(--color-primary); }
+.ant-pagination-page-btn:focus-visible {
+  outline:2px solid var(--color-primary);
+  outline-offset:1px;
+}
+.ant-pagination-item-active .ant-pagination-page-btn {
+  color:var(--color-primary);
+  font-weight:600;
+}
+
+/* ── Menu ────────────────────────────────────────────────────────── */
+.ant-menu-horizontal { border-bottom:none !important; }
+.ant-menu-item-selected { color:var(--color-primary) !important; }
+
+/* ── Misc ────────────────────────────────────────────────────────── */
+.ant-empty-image { opacity:.4; }
+.ant-spin-dot-item { background:var(--color-primary) !important; }
+.ant-float-btn { box-shadow:var(--shadow-lg) !important; }
+.ant-message-notice-content { border-radius:var(--radius-md) !important; box-shadow:var(--shadow-lg); }
+.ant-drawer-content { border-radius:var(--radius-xl) var(--radius-xl) 0 0 !important; }
+.ant-statistic-title { color:var(--color-text-secondary); font-size:12px; font-weight:500; }
+.ant-statistic-content { color:var(--color-text); }
+
+/* ── Skeleton Shimmer ────────────────────────────────────────────── */
+.ant-skeleton.ant-skeleton-active .ant-skeleton-content .ant-skeleton-title,
+.ant-skeleton.ant-skeleton-active .ant-skeleton-content .ant-skeleton-paragraph > li {
+  background:linear-gradient(90deg, var(--color-border-light) 25%, var(--color-border) 37%, var(--color-border-light) 63%) !important;
+  background-size:400% 100% !important;
+  animation:shimmer 1.6s ease infinite !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Animation Keyframes
+   ══════════════════════════════════════════════════════════════════════ */
+@keyframes shimmer {
+  0% { background-position:-200% 0; }
+  100% { background-position:200% 0; }
+}
+@keyframes float {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-8px); }
+}
+@keyframes pulse-glow {
+  0%,100% { box-shadow:0 0 8px rgba(79,70,229,.12); }
+  50% { box-shadow:0 0 24px rgba(79,70,229,.25); }
+}
+@keyframes gradient-shift {
+  0% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+@keyframes slide-in-up {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+@keyframes slide-in-left {
+  from { opacity:0; transform:translateX(-12px); }
+  to { opacity:1; transform:translateX(0); }
+}
+@keyframes slide-in-right {
+  from { opacity:0; transform:translateX(12px); }
+  to { opacity:1; transform:translateX(0); }
+}
+@keyframes scale-in {
+  from { opacity:0; transform:scale(0.95); }
+  to { opacity:1; transform:scale(1); }
+}
+@keyframes bounce-in {
+  0% { opacity:0; transform:scale(0.9); }
+  50% { transform:scale(1.02); }
+  100% { opacity:1; transform:scale(1); }
+}
+
+/* ── Skip Link (Accessibility) ── */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 0;
+  background: #007583;
+  color: white;
+  padding: 8px 16px;
+  z-index: 9999;
+  border-radius: 0 0 4px 0;
+}
+.skip-link:focus {
+  top: 6px;
+  left: 6px;
+}
+
+body :is(button, a, [role="button"], [role="switch"], [tabindex="0"]):focus-visible {
+  transition:none !important;
+  outline: 3px solid var(--fb-tide) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+body .ant-picker:not(.ant-picker-borderless):has(input:focus-visible) {
+  outline: 2px solid var(--fb-tide);
+  outline-offset: 2px;
+}
+
+/* ── Animation Utility Classes ── */
+.anim-slide-up { animation:slide-in-up var(--transition-normal) ease both; }
+.anim-fade-in { animation:fade-in var(--transition-normal) ease both; }
+.anim-slide-left { animation:slide-in-left var(--transition-normal) ease both; }
+.anim-slide-right { animation:slide-in-right var(--transition-normal) ease both; }
+.anim-scale-in { animation:scale-in var(--transition-normal) ease both; }
+.anim-bounce-in { animation:bounce-in var(--transition-spring) both; }
+
+/* ── Staggered Animation Delays ── */
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 100ms; }
+.stagger-3 { animation-delay: 150ms; }
+.stagger-4 { animation-delay: 200ms; }
+.stagger-5 { animation-delay: 250ms; }
+.stagger-6 { animation-delay: 300ms; }
+
+/* ── Respect user motion preferences ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared passenger controls */
+:root {
+  --fb-width: 1248px;
+  --fb-edge: clamp(20px, 5.4vw, 100px);
+  --fb-deep: #11304b;
+  --fb-tide: #007583;
+  --fb-sea: #005e69;
+  --fb-mist: #eaf7f7;
+  --fb-line: #dbe5ec;
+  --fb-fare: #c44921;
+  --fb-muted: #566f82;
+  --fb-page: #f4f7fa;
+}
+html:not([data-theme='dark']) {
+  --color-primary: var(--fb-tide);
+  --color-primary-hover: var(--fb-sea);
+  --color-primary-light: #d6f0f0;
+  --color-primary-bg: var(--fb-mist);
+  --color-bg: var(--fb-page);
+  --color-text: var(--fb-deep);
+  --color-text-secondary: var(--fb-muted);
+  --color-border: var(--fb-line);
+}
+html[data-theme='dark'] {
+  --fb-page:#0b1829;
+  --fb-deep:#ecf7ff;
+  --fb-line:#31475b;
+  --fb-mist:#11333e;
+  --fb-tide:#5fd1d2;
+  --fb-sea:#95e2dd;
+  --fb-muted:#aec2d1;
+  --fb-fare:#ffad88;
+}
+body .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
+  color: white;
+  background:#007583 !important;
+  border-color: transparent !important;
+  box-shadow:none !important;
+  font-weight:600;
+}
+body .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):hover {
+  background:#005c69 !important;
+  box-shadow:0 4px 10px #0057641c !important;
+  transform:translateY(-1px);
+}
+body .ant-btn-primary:not(.ant-btn-dangerous):active { transform:scale(.98); }
+:where(a,button,[role=button],summary):focus-visible { outline:3px solid #1c9cb1; outline-offset:3px; }
+html {scroll-padding-top:86px}
+/* The React mount point must not introduce an extra layout box around the full-width home sections. */
+#root:has(main > section[aria-labelledby="trip-title"]) { display:contents; }
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+}

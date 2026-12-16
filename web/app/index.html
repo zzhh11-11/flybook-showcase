@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software">
+<head>
+    <meta charset="utf-8" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="在 FlyBook 查询未来七天的航班和票价，在线选座，管理行程。">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="航班预订">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#006875">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/wing.svg">
+    <link rel="preload" href="/travel/horizon.webp" imagesrcset="/travel/horizon-768.webp 768w, /travel/horizon-1440.webp 1440w, /travel/horizon.webp 2172w" imagesizes="(max-width: 700px) max(588px, 160vw), 100vw" as="image" />
+    <link rel="apple-touch-icon" href="/wing.svg">
+    <script type="module" src="/src/index.tsx"></script>
+    <title>航班查询与机票预订系统</title>
+
+    <!-- ── Resource hints for faster first visit ──
+         preconnect: warm up TCP/TLS to the Java backend (port 8082) and
+                     the AI server (port 8000) before the SPA bundle finishes
+                     parsing, so the first API call avoids the handshake cost.
+         dns-prefetch: fallback DNS lookup for localhost.
+         preload: fetch the PWA manifest early so installability checks and
+                  the SW registration don't wait for bundle parsing to discover it. -->
+    <meta http-equiv="x-dns-prefetch-control" content="on">
+    <link rel="dns-prefetch" href="//localhost">
+    <link rel="preload" href="/manifest.json" as="fetch" crossorigin>
+
+    <!-- ── Critical CSS (inlined) ──
+         antd v5 injects Layout styles at runtime via CSS-in-JS. Before those
+         styles arrive, .ant-layout defaults to flex-direction: row, causing
+         Header/Content/Footer to render side-by-side. When the column
+         direction is injected moments later, Content snaps from a narrow
+         right-aligned strip to full width, producing a large layout shift
+         (CLS ~0.47). These inlined rules render on first paint, before any
+         external CSS or JS has loaded, eliminating the shift entirely. -->
+    <style>
+      .ant-layout{display:flex;flex-direction:column;min-height:100vh}
+      .ant-layout-header{flex:0 0 auto}
+      .ant-layout-content{flex:auto}
+      .ant-layout-footer{flex:0 0 auto}
+      body{margin:0}
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+</body>
+</html>

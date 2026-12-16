@@ -1,0 +1,452 @@
+/* ── Container ─────────────────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+}
+
+/* ── Refresh bar ──────────────────────────────────────────────────────────── */
+.refreshBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.refreshLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.autoRefreshLabel {
+  font-size: 13px;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+/* ── KPI Cards ────────────────────────────────────────────────────────────── */
+.kpiRow {
+  margin-bottom: 0;
+}
+
+.kpiCard {
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  overflow: hidden;
+}
+
+.kpiCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.kpiCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.kpiHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpiTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.kpiIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.kpiIconBlue { background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%); }
+.kpiIconGreen { background: linear-gradient(135deg, #059669 0%, #10B981 100%); }
+.kpiIconPurple { background: linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%); }
+.kpiIconOrange { background: linear-gradient(135deg, #EA580C 0%, #F97316 100%); }
+
+.kpiValue {
+  font-size: 28px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.2;
+}
+
+.kpiTrend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kpiTrendUp { color: #059669; }
+.kpiTrendDown { color: #DC2626; }
+.kpiTrendFlat { color: #64748B; }
+
+/* ── Chart Card Shared ────────────────────────────────────────────────────── */
+.chartCard {
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.25s ease;
+}
+
+.chartCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.chartCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 16px 20px;
+  min-height: auto;
+}
+
+.chartCard :global(.ant-card-head-title) {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.chartCard :global(.ant-card-body) {
+  padding: 20px;
+}
+
+.chartCard :global(.ant-card-extra) {
+  padding: 0;
+}
+
+/* ── Vertical Bar Chart (Order Trend) ────────────────────────────────────── */
+.barChart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 220px;
+  padding: 8px 4px 0 4px;
+}
+
+.barCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  max-width: 60px;
+  height: 100%;
+  gap: 6px;
+}
+
+.barWrapper {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 2px;
+}
+
+.barFill {
+  width: 60%;
+  max-width: 36px;
+  background: linear-gradient(180deg, #6366F1 0%, #A5B4FC 100%);
+  border-radius: 4px 4px 0 0;
+  min-height: 3px;
+  transition: height 0.4s ease;
+}
+
+.barLabel {
+  font-size: 11px;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.barCount {
+  font-size: 10px;
+  color: #64748B;
+  font-weight: 600;
+}
+
+/* ── Horizontal Bar Chart (Route Popularity) ──────────────────────────────── */
+.hBarChart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+}
+
+.hBarRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hBarLabel {
+  width: 75px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hBarTrack {
+  flex: 1;
+  height: 20px;
+  background: #F1F5F9;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hBarFill {
+  height: 100%;
+  border-radius: 10px;
+  min-width: 2px;
+  transition: width 0.5s ease;
+}
+
+.hBarValue {
+  width: 44px;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #64748B;
+  text-align: left;
+}
+
+/* ── Status Distribution Bars ──────────────────────────────────────────────── */
+.statusDist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusLabel {
+  width: 80px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.statusTrack {
+  flex: 1;
+  height: 24px;
+  background: #F1F5F9;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.statusFill {
+  height: 100%;
+  border-radius: 12px;
+  min-width: 4px;
+  transition: width 0.5s ease;
+}
+
+.statusCount {
+  width: 60px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #64748B;
+  text-align: right;
+}
+
+/* ── Payment Channel Distribution ─────────────────────────────────────────── */
+.channelDist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.channelRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.channelLabel {
+  width: 80px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.channelTrack {
+  flex: 1;
+  height: 24px;
+  background: #F1F5F9;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.channelFill {
+  height: 100%;
+  border-radius: 12px;
+  min-width: 4px;
+  transition: width 0.5s ease;
+}
+
+.channelCount {
+  width: 60px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #64748B;
+  text-align: right;
+}
+
+/* ── Recent Orders Table Card ─────────────────────────────────────────────── */
+.orderTableCard {
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.25s ease;
+}
+
+.orderTableCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.orderTableCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 16px 20px;
+  min-height: auto;
+}
+
+.orderTableCard :global(.ant-card-head-title) {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.orderTableCard :global(.ant-table-thead > tr > th) {
+  background: #F8FAFC;
+  color: #64748B;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+/* ── Clickable order row ──────────────────────────────────────────────────── */
+.clickableRow {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.clickableRow:hover td {
+  background: #F8FAFC !important;
+}
+
+/* ── Status Tags ──────────────────────────────────────────────────────────── */
+.statusTag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.statusPending { background: #E0E7FF; color: #4338CA; }
+.statusPaid { background: #D1FAE5; color: #059669; }
+.statusCancelled { background: #F1F5F9; color: #64748B; }
+.statusRefunded { background: #FEF3C7; color: #D97706; }
+.statusChanged { background: #EDE9FE; color: #7C3AED; }
+
+/* ── Empty / Loading States ───────────────────────────────────────────────── */
+.loadingContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.chartPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .refreshBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .refreshLeft {
+    flex-wrap: wrap;
+  }
+
+  .barChart {
+    height: 150px;
+  }
+
+  .barCol {
+    max-width: 40px;
+  }
+
+  .barFill {
+    width: 70%;
+    max-width: 28px;
+  }
+
+  .hBarLabel {
+    width: 55px;
+    font-size: 10px;
+  }
+
+  .hBarValue {
+    width: 32px;
+    font-size: 10px;
+  }
+
+  .statusLabel,
+  .channelLabel {
+    width: 60px;
+    font-size: 11px;
+  }
+
+  .kpiValue {
+    font-size: 22px;
+  }
+
+  .kpiIcon {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+}

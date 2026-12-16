@@ -1,0 +1,396 @@
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+}
+
+/* WCAG AA：AntD 默认链接蓝 #1677FF（4.1:1）与危险红 #FF4D4F（3.26:1）都不足 */
+.page :global(.ant-btn-link) { color: #0958D9; }
+.page :global(.ant-btn-link.ant-btn-dangerous) { color: #B91C1C; }
+.page :global(.ant-tag-gold) { color: #874D00; }
+.page :global(.ant-tag-green) { color: #237804; }
+.page :global(.ant-tag-blue) { color: #0958D9; }
+.page :global(.ant-tag-red) { color: #A8071A; }
+.page :global(.ant-tag-orange) { color: #AD4E00; }
+
+.loadingWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}
+
+/* ── Hero ── */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 32px;
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(245, 158, 11, 0.16) 0%, rgba(245, 158, 11, 0) 56%),
+    linear-gradient(135deg, #0B1220 0%, #16233A 58%, #1E293B 100%);
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  margin-bottom: 24px;
+}
+
+.heroLeft {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D97706, #F59E0B);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 28px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4);
+}
+
+.heroInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heroName {
+  margin: 0 !important;
+  font-weight: 700 !important;
+  font-size: 22px !important;
+  color: #FFFFFF !important;
+}
+
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.heroEmail {
+  font-size: 13px;
+  color: #E2E8F0;
+  display: flex;
+  align-items: center;
+}
+
+/* ── Quick stats ── */
+.quickStats {
+  margin-bottom: 24px;
+}
+
+.quickStatCard {
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+}
+
+.quickStatRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.quickStatIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.quickStatContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.quickStatLabel {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.quickStatValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+
+/* ── Section cards ── */
+.sectionCard {
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.sectionCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 14px 24px;
+  min-height: auto;
+}
+
+.sectionCard :global(.ant-card-head-title) {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Tables inside cards ── */
+.monthlyTable,
+.routeTable {
+  margin-bottom: 16px;
+}
+
+.routeTable {
+  margin-bottom: 0;
+}
+
+.subTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #0F172A;
+  margin-bottom: 10px;
+}
+
+/* ── Order table cell styles ── */
+.orderNoText {
+  font-size: 12px;
+}
+
+.routeText {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.routeArrow {
+  color: #64748B;
+  margin: 0 4px;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sideCard {
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.sideCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 14px 24px;
+  min-height: auto;
+}
+
+.sideCard :global(.ant-card-head-title) {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* ── Completion ring ── */
+.heroRight {
+  flex-shrink: 0;
+}
+
+.completionRing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.completionPercent {
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.completionLabel {
+  font-size: 11px;
+  color: #CBD5E1;
+}
+
+/* ── Completion bar ── */
+.completionBar {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.completionBar :global(.ant-progress-text) {
+  font-size: 12px !important;
+  color: #64748B !important;
+}
+
+/* ── Field list ── */
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.fieldRow:hover {
+  background: #F8FAFC;
+}
+
+.fieldLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fieldIcon {
+  font-size: 15px;
+  color: #64748B;
+  width: 18px;
+  text-align: center;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  color: #64748B;
+}
+
+.fieldRight {
+  max-width: 55%;
+  overflow: hidden;
+}
+
+.fieldValue {
+  font-size: 13px;
+  font-weight: 500;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.fieldEmpty {
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* ── Edit form ── */
+.editForm :global(.ant-form-item) {
+  margin-bottom: 16px;
+}
+
+.editActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* ── Security row ── */
+.securityRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.securityIcon {
+  font-size: 24px;
+  color: #1677ff;
+  flex-shrink: 0;
+}
+
+.securityRow > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.securityRow > button {
+  flex-shrink: 0;
+}
+
+/* ── Bind field ── */
+.bindField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.bindValue {
+  font-size: 14px;
+  color: #0F172A;
+}
+
+/* ── Forgot password channel switch ── */
+.forgotChannelSwitch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.forgotChannelSwitch button {
+  flex: 1;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .heroLeft {
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+
+  .heroName {
+    font-size: 18px !important;
+  }
+
+  .securityRow {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .orderNoText {
+    font-size: 11px;
+  }
+}

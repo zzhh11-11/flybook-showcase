@@ -1,0 +1,499 @@
+# Run through flybook.py from the project root. Only the web UI is published.
+name: flybook-showcase
+services:
+
+  mysql:
+    image: mysql:8.0
+    init: true
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
+      MYSQL_DATABASE: flight_booking
+      TZ: Asia/Shanghai
+    volumes:
+    - mysql-data:/var/lib/mysql
+    - ./mysql-master.cnf:/etc/mysql/conf.d/replication.cnf:ro
+    command:
+    - --character-set-server=utf8mb4
+    - --collation-server=utf8mb4_unicode_ci
+    - --server-id=1
+    - --log-bin=mysql-bin
+    - --binlog-do-db=flight_booking
+    - --binlog-expire-logs-seconds=259200
+    - --slow-query-log=1
+    - --long-query-time=1
+    - --log-queries-not-using-indexes=0
+    - --performance-schema=OFF
+    - --innodb-buffer-pool-size=256M
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - -h
+      - localhost
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      flight-network:
+        aliases:
+        - flight-mysql
+
+  redis:
+    image: redis/redis-stack-server:7.4.0-v4
+    init: true
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 768M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    command:
+    - redis-server
+    - /usr/local/etc/redis/redis.conf
+    - --requirepass
+    - ${REDIS_PASSWORD:-}
+    volumes:
+    - redis-data:/data
+    - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - -a
+      - ${REDIS_PASSWORD:-}
+      - ping
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      flight-network:
+        aliases:
+        - flight-redis
+
+  api-gateway-1:
+    build:
+      context: ../../services
+      dockerfile: api-gateway/Dockerfile
+    init: true
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 768M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      GATEWAY_PORT: '8080'
+      GATEWAY_JWT_SECRET: ${JWT_SECRET}
+      RATE_LIMIT_DEFAULT: '300'
+      RATE_LIMIT_AI: '10'
+      RATE_LIMIT_AUTH: '30'
+      RATE_LIMIT_SEARCH: '600'
+      RATE_LIMIT_SEARCH_POPULAR: '5'
+      RATE_LIMIT_SEARCH_POPULAR_BURST: '5'
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:3100,http://localhost:3100
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      BACKEND_PORT: '8082'
+      AI_SERVER_PORT: '8000'
+      LOG_LEVEL_GATEWAY: INFO
+      LOG_LEVEL_REDIS: INFO
+      MANAGEMENT_TRACING_ENABLED: 'false'
+      JAVA_OPTS: -Xms192m -Xmx320m -XX:MaxMetaspaceSize=128m -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=128m
+        -Dreactor.netty.ioWorkerCount=4 -Dio.netty.eventLoopThreads=8 -Djava.security.egd=file:/dev/./urandom -Duser.timezone=Asia/Shanghai
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:8080/actuator/health
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 4m
+      start_interval: 10s
+    networks:
+      flight-network:
+        aliases:
+        - flight-api-gateway-1
+
+  nginx-lb:
+    image: nginx:alpine
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      AI_SERVICE_URL: http://flight-ai-service:8000
+      AI_SERVICE_API_KEY: ${AI_SERVICE_API_KEY:?AI_SERVICE_API_KEY is required}
+    volumes:
+    - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    - ./njs/env.js:/etc/nginx/njs/env.js:ro
+    depends_on:
+      api-gateway-1:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - nginx
+      - -t
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      flight-network:
+        aliases:
+        - flight-nginx-lb
+
+  minio:
+    image: minio/minio:RELEASE.2024-08-17T01-24-54Z
+    init: true
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    command: server /data --console-address ":9001"
+    volumes:
+    - minio-data:/data
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:9000/minio/health/live
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 10s
+    networks:
+      flight-network:
+        aliases:
+        - flight-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+    profiles:
+    - uploads
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    init: true
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?RABBITMQ_DEFAULT_USER is required}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS is required}
+    volumes:
+    - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test:
+      - CMD
+      - su-exec
+      - rabbitmq
+      - rabbitmq-diagnostics
+      - -q
+      - check_port_connectivity
+      - --timeout
+      - '15'
+      interval: 15s
+      timeout: 15s
+      retries: 5
+      start_period: 4m
+      start_interval: 10s
+    networks:
+      flight-network:
+        aliases:
+        - flight-rabbitmq
+    hostname: flybook-broker
+
+  backend:
+    build:
+      context: ../../services
+      dockerfile: api-server/Dockerfile
+    init: true
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      JAVA_OPTS: -Xms256m -Xmx512m -XX:MaxMetaspaceSize=256m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:ActiveProcessorCount=2 -Duser.timezone=Asia/Shanghai
+        -Djava.security.egd=file:/dev/./urandom -Xlog:gc*:file=/app/logs/interview-gc.log:time,uptime,level,tags:filecount=5,filesize=20M
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/flight_booking?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true&characterEncoding=UTF-8
+      SPRING_DATASOURCE_WRITE_URL: jdbc:mysql://mysql:3306/flight_booking?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true&characterEncoding=UTF-8
+      SPRING_DATASOURCE_READ_URL: jdbc:mysql://mysql:3306/flight_booking?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true&characterEncoding=UTF-8
+      FLIGHT_SEARCH_ES_ENABLED: 'false'
+      AI_SERVICE_BASE_URL: http://flight-ai-service:8000
+      AI_SERVICE_URL: http://flight-ai-service:8000
+      STORAGE_ENDPOINT: http://flight-minio:9000
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      # The showcase uses local accounts only. Keep the dev profile exclusions.
+      SPRING_AUTOCONFIGURE_EXCLUDE: >-
+        net.devh.boot.grpc.server.autoconfigure.GrpcServerSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
+      GRPC_DISABLE_AUTH: 'true'
+      FLIGHT_PRELOADER_ENABLED: 'true'
+      SPRING_RABBITMQ_HOST: rabbitmq
+      RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      RATELIMIT_ENABLED: 'false'
+      RISK_ORDER_MAX_PER_10MIN: '10000'
+      MANAGEMENT_TRACING_ENABLED: 'false'
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: '0.0'
+      FLIGHT_SEARCH_WARMUP_ENABLED: 'false'
+      PAYMENT_CALLBACK_BASE_URL: http://127.0.0.1:3100
+      EMAIL_PROVIDER: console
+      MAIL_HOST: ''
+      MAIL_PORT: '587'
+      MAIL_USERNAME: ''
+      MAIL_PASSWORD: ''
+      SENDGRID_API_KEY: ''
+      ALIYUN_DM_ACCESS_KEY_ID: ''
+      ALIYUN_DM_ACCESS_KEY_SECRET: ''
+      ALIYUN_DM_ACCOUNT_NAME: ''
+      SMS_PROVIDER: console
+      DUANXINBAO_USERNAME: ''
+      DUANXINBAO_PASSWORD: ''
+      DUANXINBAO_SIGN_NAME: ''
+      SMS_TEMPLATE_VALID_MINUTES: '5'
+      ALIYUN_SMS_ACCESS_KEY_ID: ''
+      ALIYUN_SMS_ACCESS_KEY_SECRET: ''
+      ALIYUN_SMS_SIGN_NAME: ''
+      ALIYUN_SMS_TEMPLATE_CODE: ''
+      PNVS_SMS_ACCESS_KEY_ID: ''
+      PNVS_SMS_ACCESS_KEY_SECRET: ''
+      PNVS_SMS_SIGN_NAME: ''
+      PNVS_SMS_TEMPLATE_CODE: ''
+      PNVS_SMS_SCHEME_NAME: ''
+      DB_USERNAME: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      ADMIN_INIT_PASSWORD: ${ADMIN_INIT_PASSWORD:?ADMIN_INIT_PASSWORD is required}
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS}
+      AI_SERVICE_API_KEY: ${AI_SERVICE_API_KEY:?AI_SERVICE_API_KEY is required}
+      STORAGE_ACCESS_KEY: ${MINIO_ROOT_USER:-}
+      STORAGE_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-}
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:3100,http://localhost:3100
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:demo@localhost}
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,filesystem:/opt/flybook-demo
+      FLIGHT_MOCK_AVIATION_STACK_ENABLED: 'false'
+      ALIPAY_ENABLED: 'false'
+      WECHAT_ENABLED: 'false'
+      AVIATIONSTACK_API_KEY: ''
+      PAYMENT_SIMULATION_FORCE_SUCCESS: 'true'
+      PAYMENT_SIMULATION_REFUND_SUCCESS: 'true'
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '5'
+      - http://localhost:8082/actuator/health
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20m
+      start_interval: 10s
+    networks:
+      flight-network:
+        aliases:
+        - flight-backend
+    volumes:
+    - backend-logs:/app/logs
+    - ../../services/ai-server/data:/app/data:ro
+    user: appuser
+    configs:
+    - source: interview_routes
+      target: /opt/flybook-demo/R__interview_routes.sql
+
+  frontend:
+    build:
+      context: ../../web/app
+      args:
+        VITE_API_BASE: ''
+        VITE_WS_URL: ''
+        VITE_OTEL_EXPORTER_URL: ''
+    init: true
+    restart: 'no'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    ports:
+    - 127.0.0.1:3100:80
+    depends_on:
+    - nginx-lb
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:80
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      flight-network:
+        aliases:
+        - flight-frontend
+
+  ai-service:
+    build:
+      context: ../../services/ai-server
+    init: true
+    restart: 'no'
+    entrypoint: []
+    command:
+    - uvicorn
+    - app.main:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    depends_on:
+    - backend
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.deepseek.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-deepseek-chat}
+      ANTHROPIC_API_KEY: ''
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      LANGGRAPH_CHECKPOINT_BACKEND: redis
+      DEV_MODE: '1'
+      DEV_DISABLE_AUTH: '0'
+      API_KEY: ${AI_SERVICE_API_KEY:?AI_SERVICE_API_KEY is required}
+      ML_ALLOW_PICKLE_LOAD: 'false'
+      BACKEND_URL: http://flight-backend:8082
+      OTEL_ENABLED: 'false'
+      KIMI_API_KEY: ''
+      HOME: /app/data
+      RAG_EMBEDDING_PROVIDER: local
+      RAG_CHROMA_PERSIST_DIRECTORY: /app/data/index
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+      ANONYMIZED_TELEMETRY: 'false'
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 768M
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://localhost:8000/health')
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    volumes:
+    - demo-vector-data:/app/data
+    networks:
+      flight-network:
+        aliases:
+        - flight-ai-service
+
+volumes:
+  mysql-data:
+    driver: local
+  minio-data:
+    driver: local
+  redis-data: null
+  rabbitmq-data: null
+  backend-logs:
+    driver: local
+  demo-vector-data: null
+
+networks:
+  flight-network:
+    driver: bridge
+
+configs:
+  interview_routes:
+    file: ./routes.sql

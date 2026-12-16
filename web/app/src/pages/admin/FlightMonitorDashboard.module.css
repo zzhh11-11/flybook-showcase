@@ -1,0 +1,169 @@
+/* ── Container ─────────────────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.refreshLabel {
+  color: #FFFFFF;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── KPI Grid (5 cols × 2 rows) ───────────────────────────────────────────── */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpiCard {
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.kpiCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.kpiIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.kpiBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.kpiTitle {
+  font-size: 12px;
+  color: #64748B;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpiValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.2;
+}
+
+.kpiValueWarn {
+  /* 20px 粗体只需 3:1，但 #F59E0B 在白底只有 2.14:1 */
+  color: #B45309;
+  font-weight: 700;
+}
+
+.kpiValueDanger {
+  color: #EF4444;
+  font-weight: 700;
+}
+
+/* ── Section Card ─────────────────────────────────────────────────────────── */
+.sectionCard {
+  border-radius: 14px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.25s ease;
+  margin-bottom: 16px;
+}
+
+.sectionCard:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.sectionCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 16px 20px;
+  min-height: auto;
+}
+
+.sectionCard :global(.ant-card-head-title) {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.sectionCard :global(.ant-card-body) {
+  padding: 20px;
+}
+
+.sectionCard :global(.ant-card-extra) {
+  padding: 0;
+}
+
+/* ── Chart Container ──────────────────────────────────────────────────────── */
+.chartContainer {
+  width: 100%;
+  height: 320px;
+}
+
+.chartContainerSm {
+  width: 100%;
+  height: 280px;
+}
+
+.centerSpin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+
+.sectionHint {
+  font-size: 12px;
+  color: #64748B;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.alertRow {
+  cursor: pointer;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .kpiGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 992px) {
+  .kpiGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
+}

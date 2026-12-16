@@ -1,0 +1,60 @@
+# ============================================================================
+# Docker build context ignore rules
+# SECURITY: Prevent .env, secrets, and build artifacts from entering the image
+# ============================================================================
+
+# Sensitive files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.hmac
+credentials*
+
+# Python cache & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# IDE & VCS
+.git/
+.gitignore
+.idea/
+.vscode/
+*.swp
+
+# Build artifacts
+dist/
+*.log
+*.bak
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Test & dev files
+tests/
+conftest.py
+pytest.ini
+requirements-dev.txt
+*.test.py
+
+# Misc build/IDE junk that must never enter the image context
+.pytest_cache/
+.python-version
+.idea/
+.vscode/
+_inspect.py
+=1.1.0
+=2.8.0
+README.md
+*.egg-info/
+
+# ML model files (loaded at runtime from volume/API, not baked into image)
+ml_models/
+*.pkl
+*.joblib

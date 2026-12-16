@@ -1,0 +1,10 @@
+# ChromaDB
+chromadb>=0.4.22
+
+# LangGraph
+langgraph>=0.2.0
+langgraph-sdk>=0.1.0
+
+# LangChain (required by LangGraph)
+langchain-core>=0.3.0
+langchain-openai>=0.2.0

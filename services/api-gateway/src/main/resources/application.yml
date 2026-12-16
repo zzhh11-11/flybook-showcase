@@ -1,0 +1,371 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+  # Security: Disable server identification
+  http2:
+    enabled: true
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # ─────────────────────────────────────────────────────────────
+      # X-Forwarded-* 处理
+      # ─────────────────────────────────────────────────────────────
+      # Spring Cloud Gateway 默认 x-forwarded.enabled=true，转发时会把自己看到的
+      # remoteAddress **追加**到 X-Forwarded-For 末尾。经 nginx → gateway → backend
+      # 这条链路，追加进去的是 nginx 容器的地址（如 172.20.0.23），而不是真实客户端。
+      #
+      # 后端 RiskControlService.getClientIp() 按「最右段 → X-Real-IP → remoteAddr」
+      # 取值（这是防 XFF 伪造的正确做法，最右段是受信代理追加的那一跳）。一旦网关
+      # 再追加一段，最右段就恒等于 nginx 的 IP，后果是**全平台所有用户共用一个
+      # 风控配额**：
+      #   - risk:login:ip:172.20.0.23  → 每分钟 5 次登录，任何人刷满就全员登录失败
+      #   - risk:register:ip:172.20.0.23 → 每小时 5 次注册，同样被单人耗尽
+      # 实测：客户端带 XFF=8.8.8.8 请求，网关日志 client_ip=8.8.8.8 正确，
+      # 但后端 Redis 里写的是 risk:login:ip:172.20.0.23。
+      #
+      # 关掉它，让 nginx 追加的那一段（真实客户端）保持为最右段。
+      # nginx 侧已用 $proxy_add_x_forwarded_for 把 $remote_addr 追加在最后，
+      # 并单独设置了 X-Real-IP，后端两条路径都能拿到真实 IP。
+      x-forwarded:
+        enabled: false
+
+      # 实测：仅设 x-forwarded.enabled=false 无效 —— 它只控制「是否解析入站
+      # X-Forwarded-* 并覆盖 remoteAddress」，不控制「出站时是否追加」。
+      # 真正在出站阶段往 X-Forwarded-For 末尾追加 remoteAddress 的是
+      # ForwardedHeadersFilter，开关是下面这个 forwarded.enabled。
+      forwarded:
+        enabled: false
+
+      # ─────────────────────────────────────────────────────────────
+      # Route Definitions
+      # ─────────────────────────────────────────────────────────────
+      routes:
+        # AI Server — natural-language search (must be BEFORE /api/** catch-all)
+        # The AI service implements POST /api/search/natural-language using LLM.
+        - id: ai-server-nl-search
+          uri: http://ai-service:${AI_SERVER_PORT:8000}
+          predicates:
+            - Path=/api/search/natural-language
+          filters:
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_AI:10}
+                redis-rate-limiter.burstCapacity: 20
+                redis-rate-limiter.requestedTokens: 1
+
+        # AI Server — SSE streaming chat (LEGACY / DEPRECATED)
+        # 旧端点 /api/chat/stream 已废弃，前端流式路径已迁移至
+        # /api/rag/langgraph/stream。保留此路由仅为兼容存量调用方；
+        # 该端点返回 Deprecation: true 头并打 warning 日志，后续版本将移除。
+        - id: ai-server-chat-stream
+          uri: http://ai-service:${AI_SERVER_PORT:8000}
+          predicates:
+            - Path=/api/chat/stream
+          filters:
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_AI:10}
+                redis-rate-limiter.burstCapacity: 20
+                redis-rate-limiter.requestedTokens: 1
+
+        # AI Server — RAG-LangGraph SSE streaming chat (must be BEFORE /api/** catch-all)
+        # The frontend's primary chat path is /api/rag/langgraph/stream. Route it
+        # directly to the AI service (non-blocking SSE) so tokens stream to the
+        # client instead of being buffered by the catch-all backend route.
+        - id: ai-server-rag-langgraph-stream
+          uri: http://ai-service:${AI_SERVER_PORT:8000}
+          predicates:
+            - Path=/api/rag/langgraph/stream
+          filters:
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_AI:10}
+                redis-rate-limiter.burstCapacity: 20
+                redis-rate-limiter.requestedTokens: 1
+
+        # OpenTelemetry trace ingestion — proxied to Jaeger collector.
+        # Must be BEFORE /api/** catch-all and marked public in JwtAuthFilter.
+        - id: api-server-otel
+          uri: http://jaeger:${JAEGER_OTLP_PORT:4318}
+          predicates:
+            - Path=/api/otel
+          filters:
+            - SetPath=/v1/traces
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+
+        # Auth routes with higher limits (login/register)
+        - id: api-server-auth
+          uri: http://backend:${BACKEND_PORT:8082}
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+            - AddResponseHeader=X-XSS-Protection,1; mode=block
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_AUTH:30}
+                redis-rate-limiter.burstCapacity: 50
+                redis-rate-limiter.requestedTokens: 1
+
+        # Popular search route with strict rate limits (public but abuse-prone)
+        - id: api-server-search-popular
+          uri: http://backend:${BACKEND_PORT:8082}
+          predicates:
+            - Path=/api/search/popular
+          filters:
+            - StripPrefix=0
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_SEARCH_POPULAR:10}
+                redis-rate-limiter.burstCapacity: ${RATE_LIMIT_SEARCH_POPULAR_BURST:20}
+                redis-rate-limiter.requestedTokens: 1
+
+        # Search routes with medium limits
+        - id: api-server-search
+          uri: http://backend:${BACKEND_PORT:8082}
+          predicates:
+            - Path=/api/flights/search/**
+          filters:
+            - StripPrefix=0
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_SEARCH:200}
+                redis-rate-limiter.burstCapacity: 1200
+                redis-rate-limiter.requestedTokens: 1
+
+        # API Server catch-all route (MUST be AFTER all specific /api/** routes)
+        - id: api-server
+          uri: http://backend:${BACKEND_PORT:8082}
+          predicates:
+            - Path=/api/**
+          filters:
+            - StripPrefix=0
+            # 幂等 GET 在连接被上游提前关闭时重试一次。
+            # 背景：连接池里的空闲连接可能刚好被后端回收，首次写请求
+            # 会撞上 PrematureCloseException。连接池参数已按
+            # 「网关 30s 先回收 / 后端 90s 后关闭」对齐，这里再加一层
+            # 兜底，避免偶发 500。仅限 GET，POST 不重试（避免重复下单）。
+            - name: Retry
+              args:
+                retries: 1
+                methods: GET
+                # 只在「连接层异常」时重试，不对后端真实 5xx 重试，
+                # 避免故障时把压力放大一倍。
+                series: []
+                exceptions:
+                  - java.io.IOException
+                backoff:
+                  firstBackoff: 20ms
+                  maxBackoff: 100ms
+                  factor: 2
+                  basedOnPreviousValue: false
+            # Security headers for all API responses
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+            - AddResponseHeader=X-XSS-Protection,1; mode=block
+            - AddResponseHeader=Strict-Transport-Security,max-age=31536000; includeSubDomains
+            - AddResponseHeader=Content-Security-Policy,default-src 'self'
+            # Rate limiting per route
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_DEFAULT:300}
+                redis-rate-limiter.burstCapacity: 600
+                redis-rate-limiter.requestedTokens: 1
+
+        # AI Server route
+        - id: ai-server
+          uri: http://ai-service:${AI_SERVER_PORT:8000}
+          predicates:
+            - Path=/ai/**
+          filters:
+            - StripPrefix=1
+            - AddResponseHeader=X-Frame-Options,DENY
+            - AddResponseHeader=X-Content-Type-Options,nosniff
+            # AI endpoints have stricter limits to protect LLM API quota
+            - name: RequestRateLimiter
+              args:
+                key-resolver: "#{@userKeyResolver}"
+                redis-rate-limiter.replenishRate: ${RATE_LIMIT_AI:10}
+                redis-rate-limiter.burstCapacity: 20
+                redis-rate-limiter.requestedTokens: 1
+
+        # AI Server WebSocket route
+        - id: ai-websocket
+          uri: http://ai-service:${AI_SERVER_PORT:8000}
+          predicates:
+            - Path=/ws/**
+
+      # Default filters applied to all routes
+      default-filters:
+        # 注意：不要在这里使用 DedupeResponseHeader —— 它与 RemoveResponseHeader 同属
+        # 「后置阶段操作可能已提交的响应头」这一类缺陷（字节码中无 isCommitted 判断）。
+        # CORS 头去重改由 ResponseHeaderDedupeFilter 完成（基于 beforeCommit，提交安全）。
+        #
+        # 注意：不要在这里使用 RemoveResponseHeader。它在过滤器链的后置阶段对
+        # response.getHeaders() 调 remove()，响应一旦已提交（例如 RequestRateLimiter
+        # 返回 429 时）Header 即为只读，会抛 UnsupportedOperationException，
+        # 最终让客户端收到空响应体的 500 而非干净的 429。
+        # Server / X-Powered-By 的剥离改由 ResponseHeaderStripFilter 完成（基于 beforeCommit，提交安全）。
+
+      # Global CORS configuration
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            # 规范默认值：http://localhost(Vite 经 nginx/同源访问) + http://localhost:3000(Vite dev)。
+            # 原默认值含 http://localhost:5173，属 V8.0 时期按 Vite 通用默认端口写的陈旧配置；
+            # 本项目 vite.config.ts 已把 dev 显式设为 3000、preview 设为 4173，5173 无人使用。
+            # 详见 docs/audit/24-5173依赖调查结论.md
+            #
+            # 必须同时包含 127.0.0.1 / [::1] 这类环回别名：浏览器把 http://127.0.0.1:3000 当作
+            # 与 http://localhost:3000 不同的源，若只登记 localhost，从 127.0.0.1 打开站点时
+            # 所有非简单请求（登录/下单/支付/refresh）都会被 CORS 403 掉，且响应体为空、极难排查。
+            # 局域网 IP（如 http://192.168.x.x:3000）无法枚举，部署时用 CORS_ALLOWED_ORIGINS 覆盖。
+            allowedOriginPatterns: ${CORS_ALLOWED_ORIGINS:http://localhost,http://localhost:3000,http://127.0.0.1,http://127.0.0.1:3000,http://[::1],http://[::1]:3000}
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            # 必须与 backend 的 CorsConfig.allowedHeaders 对齐。前端 api/client.ts 会给所有
+            # 非 GET 请求带上 X-XSRF-TOKEN（Spring Security CSRF 要求），网关若不在
+            # allowedHeaders 里放行它，预检就会 403，表现为「登录能成但下单/支付全挂」。
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Requested-With
+              - X-API-Key
+              - X-XSRF-TOKEN
+              - X-Signature
+              - X-Timestamp
+              - X-Nonce
+              - X-Device-Id
+            exposedHeaders:
+              - X-Request-Id
+              - X-RateLimit-Remaining
+              - X-RateLimit-Reset
+            allowCredentials: true
+            maxAge: 3600
+
+      # ─────────────────────────────────────────────────────────────
+      # HTTP Client Connection Pool (PERF-C-03 fix)
+      # Fixed pool prevents connection exhaustion at 100-150 concurrency
+      # ─────────────────────────────────────────────────────────────
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 30s
+        pool:
+          type: fixed
+          name: gateway-proxy
+          max-connections: 100
+          acquire-timeout: 10000
+          # 必须显著短于后端 server.tomcat.keep-alive-timeout（现为 90s）。
+          # 原值 60s 与后端 Tomcat 默认 20s 倒挂：网关把后端已关闭的空闲
+          # 连接当活连接复用 → PrematureCloseException → 客户端 500
+          # （实测 21s 空闲后必现，qa/scripts/systematic_matrix.py C02）。
+          max-idle-time: 30s
+          eviction-interval: 10s
+
+  # Redis configuration for rate limiting
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 4
+          max-wait: 1000ms
+
+# ─────────────────────────────────────────────────────────────────
+# JWT Configuration (V8.7 Security Hardening)
+# ─────────────────────────────────────────────────────────────────
+jwt:
+  # IMPORTANT: Use at least 256-bit (32 characters) secret in production
+  # Dev profile: DevSecretInitializer auto-generates a random secret
+  # persisted to ${user.home}/.flight-booking/dev-jwt-secret if neither
+  # GATEWAY_JWT_SECRET nor JWT_SECRET is set.
+  secret: ${GATEWAY_JWT_SECRET:${JWT_SECRET:}}
+  issuer: ${JWT_ISSUER:flight-booking-system}
+  # Token expiration in milliseconds (default: 24 hours)
+  expiration: ${JWT_EXPIRATION:86400000}
+  # Refresh token expiration (default: 7 days)
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
+  # Algorithm: HS256, HS384, or HS512
+  algorithm: ${JWT_ALGORITHM:HS256}
+  # Token prefix in Authorization header
+  header-prefix: Bearer
+
+# ─────────────────────────────────────────────────────────────────
+# Security Configuration (V8.7)
+# ─────────────────────────────────────────────────────────────────
+security:
+  # API Key authentication for internal services
+  api-key:
+    enabled: ${API_KEY_AUTH_ENABLED:false}
+    header-name: X-API-Key
+    valid-keys: ${API_KEYS:}
+  # IP whitelist for admin endpoints (comma-separated)
+  admin-ip-whitelist: ${ADMIN_IP_WHITELIST:}
+
+# ─────────────────────────────────────────────────────────────────
+# Actuator / Health Endpoints
+# ─────────────────────────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+    prometheus:
+      enabled: true
+  health:
+    redis:
+      enabled: true
+  metrics:
+    tags:
+      application: api-gateway
+
+# ─────────────────────────────────────────────────────────────────
+# Logging Configuration (Enhanced for Security)
+# ─────────────────────────────────────────────────────────────────
+logging:
+  level:
+    root: INFO
+    com.flight.gateway: ${LOG_LEVEL_GATEWAY:INFO}
+    org.springframework.cloud.gateway: ${LOG_LEVEL_GATEWAY:INFO}
+    org.springframework.data.redis: ${LOG_LEVEL_REDIS:INFO}
+    # Log security events at WARN level
+    com.flight.gateway.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{trace_id}] %-5level %logger{36} - %msg%n"

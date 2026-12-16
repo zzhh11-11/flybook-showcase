@@ -1,0 +1,46 @@
+[mysqld]
+server-id=1
+log-bin=mysql-bin
+binlog-do-db=flight_booking
+
+# ── Charset ──────────────────────────────────────────────────────────────
+character-set-server  = utf8mb4
+collation-server      = utf8mb4_unicode_ci
+
+# ── Slow query log (P3-PERF-004) ─────────────────────────────────────────
+# 注意：本文件当前被 MySQL 忽略——Windows bind mount 使它呈现 0777，
+# mysqld 因此打印 "World-writable config file ... is ignored"。
+# 真正生效的是 docker-compose.yml 中 mysql 服务的 command 参数。
+# 两边必须保持一致，避免误导排查。
+slow_query_log          = 1
+long_query_time         = 1
+slow_query_log_file     = /var/lib/mysql/mysql-slow.log
+# 关闭：会把任何未走索引的查询都写进慢日志（实测 99.9% 为噪声）
+log_queries_not_using_indexes = 0
+# binlog 保留期 30 天(默认) → 3 天（实测无副本在消费，却累积 17.1GB）
+binlog_expire_logs_seconds = 259200
+
+# ── 内存缩减（云服务器部署优化；须与 docker-compose.yml 的 command 保持一致）──
+# performance_schema 固定占用 ~300-450MB 常驻，后端代码零依赖（详见 compose 注释）
+performance_schema = OFF
+# buffer pool 默认 128M 对本数据量偏小；256M 换查询稳定性
+innodb_buffer_pool_size = 256M
+
+# ============================================================================
+# PRODUCTION SECURITY HARDENING (uncomment and configure for production):
+# ============================================================================
+# Restrict network binding to internal Docker network only:
+#   bind-address = 0.0.0.0  (already default; restrict further if possible)
+#
+# Require TLS/SSL for all client connections:
+#   require_secure_transport = ON
+#
+# Configure SSL certificates:
+#   ssl-ca  = /etc/mysql/certs/ca.pem
+#   ssl-cert = /etc/mysql/certs/server-cert.pem
+#   ssl-key  = /etc/mysql/certs/server-key.pem
+#
+# Enforce stronger password policy:
+#   validate_password.policy = STRONG
+#   validate_password.length = 12
+# ============================================================================

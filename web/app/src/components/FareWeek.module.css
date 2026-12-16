@@ -1,0 +1,23 @@
+.week { margin-bottom:18px; }
+.strip { display:flex; background:var(--color-surface); border:1px solid var(--fb-line); padding:7px; border-radius:16px; gap:8px; margin-bottom:16px; }
+.days { display:flex; flex:1; overflow:auto; position:relative; gap:3px; scrollbar-width:thin; }
+.strip button {
+  cursor:pointer; border:0; border-radius:10px; background:transparent; color:var(--fb-muted);
+  font:inherit; font-size:13px; line-height:1.5; transition:background .15s;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.strip button:focus-visible { outline:2px solid var(--fb-deep); outline-offset:-2px; }
+.days button { flex:1; flex-direction:column; padding:7px 4px; min-width:90px; }
+.days strong { font-size:17px; font-variant-numeric:tabular-nums; color:var(--fb-fare); }
+.days button:disabled { cursor:default; }
+.strip button:hover:enabled { background:var(--fb-mist); }
+.days button[aria-pressed=true], .days button[aria-pressed=true]:hover:enabled {
+  color:white; background:#007583;
+}
+.days button[aria-pressed=true] strong { color:inherit; }
+.strip .expand { color:var(--fb-tide); padding:8px 14px; gap:8px; font-weight:600; }
+@media(max-width:1000px){
+  .strip { flex-direction:column; gap:4px; padding-bottom:3px; }
+  .days { flex:auto; }
+  .days button { min-width:84px; font-size:12px; }
+}

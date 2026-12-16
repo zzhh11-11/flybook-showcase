@@ -1,0 +1,830 @@
+/* ─────────────────────────────────────────────── */
+/*  Member Center Page                              */
+/*  Modern membership dashboard with level viz      */
+/* ─────────────────────────────────────────────── */
+
+.page {
+  width: 100%;
+  padding-bottom: 40px;
+}
+
+.loadingWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 加载态占满一屏：否则页脚先出现在首屏，内容渲染后被推出视口会记一次布局位移 */
+  min-height: calc(100vh - 140px);
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  LEVEL HERO CARD — 常旅客卡                         */
+/* ══════════════════════════════════════════════════ */
+
+.heroCard {
+  border-radius: 18px !important;
+  border: none !important;
+  margin-bottom: 24px;
+  overflow: hidden;
+  position: relative;
+  /* 深夜航图底 + 右上琥珀地平线，替代原来按等级平铺的整片饱和色 */
+  background:
+    radial-gradient(120% 150% at 100% 0%, rgba(245, 158, 11, 0.20) 0%, rgba(245, 158, 11, 0) 58%),
+    linear-gradient(135deg, #0B1220 0%, #16233A 58%, #1E293B 100%) !important;
+  color: #FFFFFF;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.20) !important;
+}
+
+.heroCard :global(.ant-card-body) {
+  padding: 28px 32px 26px;
+}
+
+.heroMain {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.levelBadge {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+  color: #FBBF24;
+  background: rgba(245, 158, 11, 0.10);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  box-shadow: inset 0 0 0 4px rgba(11, 18, 32, 0.45);
+}
+
+.levelBadgeIcon {
+  font-size: 26px;
+  line-height: 1;
+  display: flex;
+}
+
+.levelBadgeCode {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #CBD5E1;
+}
+
+.heroInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.heroKicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #94A3B8;
+  margin-bottom: 6px;
+}
+
+.levelName {
+  margin: 0 0 6px !important;
+  font-size: 30px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+  color: #FFFFFF !important;
+}
+
+.memberNo {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #CBD5E1 !important;
+  margin-bottom: 18px;
+  display: block;
+}
+
+.levelProgressWrap {
+  max-width: 420px;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.progressLabel,
+.progressValue {
+  font-size: 12px;
+  font-weight: 500;
+  color: #CBD5E1;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressBar :global(.ant-progress-inner) {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.progressBar :global(.ant-progress-bg) {
+  background: linear-gradient(90deg, #B45309 0%, #F59E0B 100%) !important;
+  box-shadow: none !important;
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  STATS STRIP                                       */
+/* ══════════════════════════════════════════════════ */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+.statCard {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0 22px;
+}
+
+.statCard:first-child {
+  padding-left: 0;
+}
+
+.statCard + .statCard {
+  border-left: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.statLabel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #94A3B8;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statValue {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  LEVEL ROADMAP                                     */
+/* ══════════════════════════════════════════════════ */
+
+.roadmapCard {
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+}
+
+.roadmapCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 18px 24px;
+  min-height: auto;
+}
+
+.roadmapCard :global(.ant-card-head-title) {
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.roadmapCard :global(.ant-card-body) {
+  padding: 24px;
+}
+
+.roadmap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+}
+
+.roadmapTrack {
+  position: absolute;
+  top: 22px;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  /* 虚线航迹：与首页航线弧、订单卡虚线同一套语言 */
+  background: repeating-linear-gradient(90deg, #CBD5E1 0 6px, transparent 6px 12px);
+  border-radius: 0;
+  z-index: 0;
+}
+
+.roadmapFill {
+  height: 2px;
+  background: linear-gradient(90deg, #92400E, #B45309);
+  border-radius: 0;
+  transition: width 0.6s ease;
+}
+
+.roadmapStep {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  padding: 0 8px;
+}
+
+.stepDot {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 12px;
+  background: #FFFFFF;
+  color: #94A3B8;
+  border: 1.5px solid #CBD5E1;
+  box-shadow: 0 0 0 4px #FFFFFF;
+  transition: all 0.3s ease;
+}
+
+.stepDotActive {
+  background: #FEF3C7;
+  border-color: #B45309;
+  box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 5px rgba(180, 83, 9, 0.28);
+}
+
+.stepDotPast {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.stepName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 2px;
+}
+
+.stepMiles {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #64748B;
+  letter-spacing: 0.02em;
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  BENEFITS SECTION                                  */
+/* ══════════════════════════════════════════════════ */
+
+.benefitsCard {
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+}
+
+.benefitsCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 18px 24px;
+  min-height: auto;
+}
+
+.benefitsCard :global(.ant-card-head-title) {
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.benefitsCard :global(.ant-card-body) {
+  padding: 24px;
+}
+
+.benefitGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-bottom: 22px;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.benefitItem {
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid #E2E8F0;
+  padding: 18px 18px 16px;
+  text-align: left;
+  transition: background 0.2s ease;
+  background: #FFFFFF;
+}
+
+.benefitItem:first-child {
+  border-left: none;
+}
+
+.benefitItem:hover {
+  background: #F8FAFC;
+}
+
+.benefitIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  margin: 0 0 12px;
+  background: #F1F5F9;
+  color: #475569;
+}
+
+.benefitIcon[data-tone='on'] {
+  background: #DCFCE7;
+  color: #15803D;
+}
+
+.benefitIcon[data-tone='off'] {
+  background: #F1F5F9;
+  color: #94A3B8;
+}
+
+.benefitIcon[data-tone='accent'] {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.benefitValue {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 2px;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.benefitLabel {
+  font-size: 12px;
+  color: #64748B;
+}
+
+.privilegeTitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #64748B;
+  margin-bottom: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed #E2E8F0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.privilegeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.privilegeTag {
+  border-radius: 6px !important;
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  border: 1px solid #E2E8F0 !important;
+  background: #F8FAFC !important;
+  color: #334155 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+}
+
+.privilegeTag :global(.anticon) {
+  color: #15803D;
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  EXCHANGE SECTION                                  */
+/* ══════════════════════════════════════════════════ */
+
+.exchangeCard {
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+}
+
+.exchangeCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 18px 24px;
+  min-height: auto;
+}
+
+.exchangeCard :global(.ant-card-head-title) {
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* AntD link 按钮默认 #1677FF，白底仅 4.1:1 */
+.exchangeCard :global(.ant-btn-link) {
+  color: #0958D9;
+}
+
+.exchangeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.exchangeItem {
+  border-radius: 12px !important;
+  border: 1px solid #E2E8F0 !important;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.exchangeItem:hover {
+  transform: translateY(-2px);
+  border-color: #C7D2FE !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* 兑换券形态：浅灰券面 + 虚线撕线，替代整块薰衣草渐变 */
+.exchangeCover {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8FAFC;
+  border-bottom: 1px dashed #E2E8F0;
+  color: #475569;
+  font-size: 30px;
+}
+
+.exchangeBody {
+  padding: 14px;
+}
+
+.exchangeName {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exchangeDesc {
+  font-size: 12px;
+  color: #64748B;
+  margin-bottom: 10px;
+  line-height: 1.5;
+  height: 36px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.exchangeMiles {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  /* #F59E0B 在 #FFFBEB 上仅 2.07:1 */
+  color: #B45309;
+  background: #FEF3C7;
+  padding: 3px 10px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exchangeBtn {
+  border-radius: 8px !important;
+  width: 100%;
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  MILEAGE RECORDS                                   */
+/* ══════════════════════════════════════════════════ */
+
+.recordsCard {
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.recordsCard :global(.ant-card-head) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 18px 24px;
+  min-height: auto;
+}
+
+.recordsCard :global(.ant-card-head-title) {
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recordsCard :global(.ant-card-body) {
+  padding: 0;
+}
+
+.recordsTable :global(.ant-table) {
+  border-radius: 0 0 16px 16px;
+}
+
+.recordsTable :global(.ant-table-thead > tr > th) {
+  background: #F8FAFC;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.recordsTable :global(.ant-table-tbody > tr > td) {
+  padding: 14px 16px;
+}
+
+/* WCAG AA：AntD 预设浅底标签与 success 文字对比度不足 */
+.recordsCard :global(.ant-tag-green) { color: #237804; }
+.recordsCard :global(.ant-tag-blue) { color: #0958D9; }
+.recordsCard :global(.ant-tag-red) { color: #A8071A; }
+.recordsCard :global(.ant-tag-orange) { color: #AD4E00; }
+.recordsCard :global(.ant-tag-gold) { color: #874D00; }
+
+.milesIn {
+  color: #15803D !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.milesOut {
+  color: #B45309 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.milesNet {
+  color: #334155 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 分页页码改用 button 渲染（默认 <a> 无 href 不可抓取） */
+.pageBtn {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  RESPONSIVE                                        */
+/* ══════════════════════════════════════════════════ */
+
+@media (max-width: 992px) {
+  .heroCard :global(.ant-card-body) {
+    padding: 24px;
+  }
+
+  .heroMain {
+    gap: 20px;
+  }
+
+  .levelBadge {
+    width: 76px;
+    height: 76px;
+  }
+
+  .levelBadgeIcon {
+    font-size: 22px;
+  }
+
+  .levelName {
+    font-size: 26px !important;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .benefitGrid,
+  .exchangeGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* 两列时首行两格之间不该再画竖线，改用上边线分段 */
+  .benefitItem:nth-child(odd) {
+    border-left: none;
+  }
+
+  .benefitItem:nth-child(n + 3) {
+    border-top: 1px solid #E2E8F0;
+  }
+}
+
+@media (max-width: 768px) {
+  .heroCard :global(.ant-card-body) {
+    padding: 20px;
+  }
+
+  .heroMain {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .levelBadge {
+    width: 68px;
+    height: 68px;
+  }
+
+  .levelBadgeIcon {
+    font-size: 20px;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statCard {
+    padding: 0;
+  }
+
+  .statCard + .statCard {
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .statValue {
+    font-size: 20px;
+  }
+
+  .roadmap {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .roadmapTrack {
+    display: none;
+  }
+
+  .roadmapStep {
+    flex: 0 0 calc(50% - 8px);
+    padding: 0;
+  }
+
+  .benefitGrid,
+  .exchangeGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .benefitItem {
+    border-left: none;
+  }
+
+  .benefitItem + .benefitItem {
+    border-top: 1px solid #E2E8F0;
+  }
+}
+
+@media (max-width: 576px) {
+  .heroCard :global(.ant-card-body) {
+    padding: 16px;
+  }
+
+  .levelName {
+    font-size: 20px !important;
+  }
+
+  .memberNo {
+    font-size: 11px;
+  }
+
+  .roadmapStep {
+    flex: 0 0 100%;
+    flex-direction: row;
+    text-align: left;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .stepDot {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    margin-bottom: 0;
+  }
+}
+
+/* ── Dark mode ── */
+:global([data-theme="dark"]) .roadmapCard,
+:global([data-theme="dark"]) .benefitsCard,
+:global([data-theme="dark"]) .exchangeCard,
+:global([data-theme="dark"]) .recordsCard {
+  background: var(--color-surface) !important;
+  border-color: var(--color-border) !important;
+}
+
+:global([data-theme="dark"]) .roadmapCard :global(.ant-card-head),
+:global([data-theme="dark"]) .benefitsCard :global(.ant-card-head),
+:global([data-theme="dark"]) .exchangeCard :global(.ant-card-head),
+:global([data-theme="dark"]) .recordsCard :global(.ant-card-head) {
+  border-bottom-color: var(--color-border);
+}
+
+:global([data-theme="dark"]) .benefitGrid {
+  border-color: var(--color-border);
+}
+
+:global([data-theme="dark"]) .benefitItem {
+  background: transparent;
+  border-left-color: var(--color-border);
+}
+
+:global([data-theme="dark"]) .benefitItem:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:global([data-theme="dark"]) .benefitValue,
+:global([data-theme="dark"]) .stepName {
+  color: var(--color-text);
+}
+
+:global([data-theme="dark"]) .benefitLabel,
+:global([data-theme="dark"]) .stepMiles,
+:global([data-theme="dark"]) .privilegeTitle {
+  color: var(--color-text-secondary);
+}
+
+:global([data-theme="dark"]) .stepDot {
+  background: #1E293B;
+  border-color: #334155;
+  box-shadow: 0 0 0 4px var(--color-surface);
+}
+
+:global([data-theme="dark"]) .roadmapFill {
+  background: linear-gradient(90deg, #B45309, #F59E0B);
+}
+
+:global([data-theme="dark"]) .privilegeTag {
+  background: #1E293B !important;
+  border-color: var(--color-border) !important;
+  color: #CBD5E1 !important;
+}
+
+:global([data-theme="dark"]) .exchangeCover {
+  background: #1E293B;
+  border-bottom-color: var(--color-border);
+  color: #CBD5E1;
+}
+
+:global([data-theme="dark"]) .exchangeName {
+  color: var(--color-text);
+}

@@ -1,0 +1,39 @@
+.wrapper {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  position: relative;
+}
+
+.valueText {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' on;
+}
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.deltaPositive {
+  color: #15803D;
+  background: #DCFCE7;
+}
+
+.deltaNegative {
+  color: #B91C1C;
+  background: #FEE2E2;
+}
+
+.deltaText {
+  font-size: 11px;
+  margin-left: 2px;
+}

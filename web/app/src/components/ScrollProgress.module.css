@@ -1,0 +1,22 @@
+.progressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: transparent;
+  z-index: 1010;
+  pointer-events: none;
+}
+
+.progressFill {
+  height: 100%;
+  background: #007583;
+  transition: width 0.1s linear;
+}
+
+@media (max-width: 768px) {
+  .progressBar {
+    height: 2px;
+  }
+}

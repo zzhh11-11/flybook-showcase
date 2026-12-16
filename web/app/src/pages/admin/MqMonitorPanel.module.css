@@ -1,0 +1,26 @@
+.page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.msgList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.msgCard {
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+}
+
+.msgCard :global(.ant-card-head) {
+  min-height: auto;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.msgCard :global(.ant-card-body) {
+  padding: 10px 12px;
+}

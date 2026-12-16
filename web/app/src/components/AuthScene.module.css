@@ -1,0 +1,119 @@
+/* ═══ AuthScene —— 登录/注册页共享的"夜航·航空图"场景面板 ═══
+   与首页 hero、订单登机牌同一视觉语言：深夜空底色 + 星点 +
+   琥珀地平线 + dashed 航线弧。桌面端作为分屏左侧品牌面板，
+   移动端（<900px）整体隐藏（表单卡自带品牌标识，避免重复）。 */
+
+.scene {
+  position: relative;
+  flex: 0 0 46%;
+  min-width: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(140% 55% at 50% 118%, rgba(29, 177, 182, 0.18) 0%, rgba(29, 177, 182, 0.05) 32%, transparent 62%),
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 24% 42%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 33% 12%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 47% 33%, rgba(255, 255, 255, 0.45) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 61% 15%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 74% 38%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 22%, rgba(255, 255, 255, 0.45) 50%, transparent 51%),
+    linear-gradient(178deg, #09293f 0%, #0c3850 34%, #0e485c 78%, #125967 100%);
+}
+
+.sceneChart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sceneInner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  min-height: 100vh;
+  padding: 48px 44px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 顶部品牌行 */
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brandMark { filter: brightness(0) invert(1); }
+.brandName {
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* 中部文案块 */
+.sceneBody {
+  max-width: 420px;
+}
+
+.sceneKicker {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: #7ce6dc;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.sceneTitle {
+  color: #fff;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  margin: 0 0 14px;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.sceneSubtitle {
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+/* 底部航线三字码条（出发信息板质感，纯装饰） */
+.routeStrip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(148, 163, 184, 0.85);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.routeStripSep {
+  color: rgba(251, 191, 36, 0.55);
+  margin: 0 6px;
+}
+
+/* ── 响应式：移动端隐藏场景面板（表单卡自带标识） ── */
+@media (max-width: 899px) {
+  .scene {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .sceneChart {
+    animation: none !important;
+    transition: none !important;
+  }
+}

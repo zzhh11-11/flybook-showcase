@@ -1,0 +1,471 @@
+/* ===== Page Container ===== */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 60vh;
+  background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 50%, #F8FAFC 100%);
+  padding: 40px 24px;
+}
+
+/* WCAG AA：AntD 预设 gold / cyan 标签在白底浅底上对比度不足 */
+.container :global(.ant-tag-gold) { color: #874D00; }
+.container :global(.ant-tag-cyan) { color: #006D75; }
+.container :global(.ant-tag-green) { color: #237804; }
+.container :global(.ant-tag-blue) { color: #0958D9; }
+.container :global(.ant-tag-orange) { color: #AD4E00; }
+.container :global(.ant-tag-red) { color: #A8071A; }
+.container :global(.ant-tag-purple) { color: #531DAB; }
+
+/* ===== Card Base ===== */
+.paymentCard {
+  width: 540px;
+  max-width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.paymentCard:hover {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.paymentCard :global(.ant-card-head) {
+  border-bottom: 1px solid #E2E8F0;
+  padding: 20px 28px 0;
+  background: linear-gradient(180deg, #FAFBFC 0%, #FFFFFF 100%);
+}
+
+.paymentCard :global(.ant-card-head-title) {
+  padding-bottom: 16px;
+  font-weight: 600;
+}
+
+.paymentCard :global(.ant-card-body) {
+  padding: 28px;
+}
+
+/* ===== Card Head ===== */
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #D97706;
+}
+
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  margin: 0 !important;
+}
+
+/* ===== Result Card ===== */
+.resultCard {
+  width: 540px;
+  max-width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.04);
+  text-align: center;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.resultCard :global(.ant-result) {
+  padding: 36px 28px 20px;
+}
+
+/* Success result card accent */
+.resultCardSuccess {
+  border-top: 4px solid #10B981;
+}
+
+.resultCardSuccess :global(.ant-result-success .ant-result-icon > .anticon) {
+  color: #15803D;
+}
+
+/* Error result card accent */
+.resultCardError {
+  border-top: 4px solid #EF4444;
+}
+
+.resultCardError :global(.ant-result-error .ant-result-icon > .anticon) {
+  color: #B91C1C;
+}
+
+/* Warning result card accent */
+.resultCardWarning {
+  border-top: 4px solid #F59E0B;
+}
+
+.resultCardWarning :global(.ant-result-warning .ant-result-icon > .anticon) {
+  color: #B45309;
+}
+
+/* ===== Order Summary (Descriptions) ===== */
+.orderSummary {
+  margin-bottom: 28px;
+}
+
+.orderSummary :global(.ant-descriptions-item-label) {
+  font-weight: 600;
+  color: #475569;
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  width: 140px;
+}
+
+.orderSummary :global(.ant-descriptions-item-content) {
+  color: #0F172A;
+}
+
+/* Alternating row colors for better readability */
+.orderSummary :global(.ant-descriptions-row):nth-child(even) :global(.ant-descriptions-item-label) {
+  background: #FFFFFF;
+}
+
+.orderSummary :global(.ant-descriptions-row):nth-child(even) :global(.ant-descriptions-item-content) {
+  background: #FAFBFC;
+}
+
+/* ===== Price Display ===== */
+.priceText {
+  font-size: 28px;
+  font-weight: 700;
+  /* WCAG AA：#EF4444 在小字号下对比度不足 */
+  color: #B91C1C;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.originalPrice {
+  font-size: 15px;
+  color: #64748B;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.discountBadge {
+  font-size: 13px;
+  color: #15803D;
+  font-weight: 600;
+}
+
+.resultAmount {
+  font-size: 24px;
+  font-weight: 700;
+  color: #B91C1C;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Payment Method Cards ===== */
+.paymentMethodsSection {
+  margin-bottom: 24px;
+}
+
+.paymentMethodsSection :global(.ant-card-head) {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  min-height: auto;
+  padding: 14px 20px;
+  background: linear-gradient(180deg, #FAFBFC 0%, #FFFFFF 100%);
+}
+
+.paymentMethodsSection :global(.ant-card-head-title) {
+  font-size: 13px;
+}
+
+.paymentMethodsSection :global(.ant-card-body) {
+  padding: 20px;
+}
+
+.methodCards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* Payment method card */
+.methodCard {
+  flex: 1;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 18px 18px;
+  border-radius: 14px;
+  border: 2px solid #E2E8F0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFC 100%);
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  position: relative;
+}
+
+.methodCard:hover {
+  border-color: #A5B4FC;
+  background: linear-gradient(180deg, #F8FAFC 0%, #EEF2FF 100%);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.methodCardSelected {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FEF9C3 0%, #FDE68A 100%);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14), 0 8px 24px rgba(245, 158, 11, 0.14);
+}
+
+.methodCardSelected:hover {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FEF9C3 0%, #FDE68A 100%);
+}
+
+/* Checkmark indicator on selected card */
+.methodCardSelected::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 10px;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+}
+
+.methodCardIcon {
+  font-size: 30px;
+  color: #475569;
+  transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.methodCardSelected .methodCardIcon {
+  color: #D97706;
+  transform: scale(1.1);
+}
+
+.methodCardLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #0F172A;
+  text-align: center;
+  line-height: 1.3;
+  transition: color 0.2s ease;
+}
+
+.methodCardSelected .methodCardLabel {
+  color: #B45309;
+  font-weight: 600;
+}
+
+/* ===== Confirm Button ===== */
+.confirmButton {
+  height: 54px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 14px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: 8px;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+  border: none;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+}
+
+.confirmButton:hover {
+  background: linear-gradient(135deg, #4338CA 0%, #4F46E5 100%);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+  transform: translateY(-2px);
+}
+
+.confirmButton:active {
+  transform: translateY(0);
+}
+
+/* ===== Skeleton Card ===== */
+.skeletonCard {
+  width: 540px;
+  max-width: 100%;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* ===== Processing State ===== */
+.processingWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 60px 28px 44px;
+  text-align: center;
+}
+
+.processingTitle {
+  margin: 0 !important;
+  color: #0F172A;
+}
+
+.processingSubtitle {
+  color: #64748B;
+  font-size: 14px;
+}
+
+/* Animated dots for processing */
+.processingDots {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.processingDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+  animation: dotPulse 1.4s ease-in-out infinite;
+}
+
+.processingDot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.processingDot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes dotPulse {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* Pulsing ring around spinner */
+.processingSpinner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.processingSpinner::before {
+  content: '';
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2px solid #E0E7FF;
+  animation: ringPulse 2s ease-out infinite;
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Countdown wrapper */
+.countdownWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+  border-radius: 12px;
+  color: #4F46E5;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #C7D2FE;
+}
+
+/* ===== Status Screen Shared ===== */
+.statusHeader {
+  margin-bottom: 20px;
+}
+
+.statusIcon {
+  font-size: 56px;
+  margin-bottom: 16px;
+}
+
+.statusTitle {
+  margin: 0 0 8px !important;
+}
+
+.statusSubtitle {
+  color: #64748B;
+  font-size: 14px;
+}
+
+.statusDetails {
+  margin-top: 24px;
+  text-align: left;
+}
+
+.statusDetails :global(.ant-descriptions-item-label) {
+  font-weight: 600;
+  color: #475569;
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+}
+
+.statusDetails :global(.ant-descriptions-item-content) {
+  color: #0F172A;
+}
+
+/* ===== Timeout specific ===== */
+.timeoutNotice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1.5px solid #FDE68A;
+  border-radius: 10px;
+  color: #92400E;
+  font-size: 13px;
+  margin-top: 12px;
+  font-weight: 500;
+}

@@ -1,0 +1,17 @@
+.container {
+  padding: 8px 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.card {
+  border-radius: 12px !important;
+  border: 1px solid #E2E8F0 !important;
+  /* 与真实航班卡（实测 166–191px）接近，减少加载态切换时的跳动 */
+  min-height: 150px;
+}

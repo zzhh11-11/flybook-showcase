@@ -1,0 +1,134 @@
+/* KPI 仪表卡
+   之前的实现是「四种马卡龙渐变 + 白字渐变图标」—— 典型的通用后台卡片，
+   和站点其它页面的「夜航·航空图」语言（中性底 + 语义色细条 + 等宽字）不一致。
+   现在改成：单一白底 + 顶部 3px 语义色条 + 描边图标块，颜色只用来编码指标含义。 */
+
+.card {
+  position: relative;
+  border-radius: 14px !important;
+  border: 1px solid #E2E8F0 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+  border-color: #CBD5E1 !important;
+}
+
+.card :global(.ant-card-body) {
+  padding: 18px 20px;
+}
+
+/* ── 语义色条：只表达含义，不做装饰 ── */
+.colorBlue { border-top: 3px solid #334155 !important; }
+.colorGreen { border-top: 3px solid #15803D !important; }
+.colorAmber { border-top: 3px solid #B45309 !important; }
+.colorRed { border-top: 3px solid #B91C1C !important; }
+.colorPurple { border-top: 3px solid #4F46E5 !important; }
+.colorCyan { border-top: 3px solid #0E7490 !important; }
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+
+.valueBlock {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  font-size: 12px;
+  color: #64748B;
+  margin-top: 2px;
+}
+
+.iconCircle {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  box-shadow: none;
+}
+
+.iconBlue { background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; }
+.iconGreen { background: #DCFCE7; border: 1px solid #BBF7D0; color: #15803D; }
+.iconAmber { background: #FEF3C7; border: 1px solid #FDE68A; color: #B45309; }
+.iconRed { background: #FEE2E2; border: 1px solid #FECACA; color: #B91C1C; }
+.iconPurple { background: #EEF2FF; border: 1px solid #C7D2FE; color: #4338CA; }
+.iconCyan { background: #CFFAFE; border: 1px solid #A5F3FC; color: #0E7490; }
+
+/* ── 数值变化时的一次性脉冲 ── */
+.pulseRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 2px solid rgba(180, 83, 9, 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── 深色模式 ── */
+:global([data-theme='dark']) .card {
+  background: #111C2E !important;
+  border-color: #27364D !important;
+}
+
+:global([data-theme='dark']) .valueBlock {
+  color: #E2E8F0;
+}
+
+:global([data-theme='dark']) .title,
+:global([data-theme='dark']) .caption {
+  color: #94A3B8;
+}
+
+:global([data-theme='dark']) .iconBlue { background: #1E293B; border-color: #334155; color: #CBD5E1; }
+
+@media (max-width: 640px) {
+  .card :global(.ant-card-body) {
+    padding: 14px 16px;
+  }
+  .valueBlock {
+    font-size: 21px;
+  }
+  .iconCircle {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+}

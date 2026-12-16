@@ -1,0 +1,10 @@
+target/
+*.log
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+node_modules/
+.mvn/wrapper/maven-wrapper.jar
+src/test/

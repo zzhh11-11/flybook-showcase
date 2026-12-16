@@ -1,0 +1,134 @@
+.hero, .offers {
+  --head:72px;
+  position:relative;
+  min-height:100vh;
+  min-height:100svh;
+  color:var(--fb-deep);
+  box-sizing:border-box;
+}
+.wrap {
+  position:relative;
+  width:calc(100% - var(--fb-edge) * 2);
+  max-width:var(--fb-width);
+  margin:0 auto;
+}
+.hero {
+  --sky:clamp(220px,min(41svh,28vw),440px);
+  background:var(--color-surface);
+  padding:var(--head) 0 42px;
+}
+.hero {overflow-x:clip}
+.hero .sky,.copy::after {
+  position:absolute;
+  top:0;left:50%;
+  transform:translateX(-50%);
+  width:100vw;
+  max-width:none;
+  height:var(--sky);
+  object-fit:cover;
+  object-position:center 44%;
+  pointer-events:none;
+}
+.hero .sky {top:var(--head);z-index:0}
+.hero .wrap {z-index:1}
+.copy::after {content:"";background:linear-gradient(90deg,#02386685,transparent 65%)}
+.copy h1,.copy p {position:relative;z-index:1;animation:arrive .42s ease-out}
+.copy {
+  height:var(--sky);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  color:white;
+}
+@keyframes arrive {from {opacity:.4;transform:translateY(7px)} to {opacity:1;transform:translateY(0)}}
+.copy h1 {margin:0;font-size:clamp(38px,3.85vw,58px);font-weight:680;color:white;line-height:1.22;letter-spacing:-.025em}
+.copy p {margin:14px 0 0;font-size:17px;letter-spacing:.02em;max-width:33%;line-height:1.6;text-wrap:balance}
+.offers {background:var(--fb-page);scroll-margin-top:-86px}
+.offers .wrap {min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding-top:calc(var(--head) + clamp(24px,4.5vh,60px));padding-bottom:64px}
+.offers h2 {margin:0;line-height:46px;font-weight:650;font-size:30px;color:var(--fb-deep)}
+.sectionHead {display:flex;align-items:center;margin:0 0 22px;height:46px;gap:22px}
+.sectionHead time {font-size:15px;color:var(--fb-muted)}
+.sectionHead button,.tabs button,.routes button {
+  display:inline-flex;align-items:center;gap:9px;border:0;
+  background:transparent;font:inherit;color:var(--fb-deep);padding:0;cursor:pointer;min-height:44px;
+}
+.sectionHead button {margin-left:auto;color:var(--fb-tide);border:1px solid currentColor;font-size:15px;border-radius:8px;padding:0 16px}
+.sectionHead button:hover{background:var(--fb-mist)}
+.sectionHead button span{font-size:12px;transition:transform .2s}
+.sectionHead button:hover span{transform:translateX(3px)}
+.explore {margin-block:clamp(34px,6vh,72px) 22px}
+.exploreHead {display:flex;align-items:center;justify-content:space-between}
+.tabs,.counts {display:flex;align-items:center;gap:24px}
+.tabs button {position:relative;font-size:17px;font-weight:550;color:var(--fb-muted);padding-bottom:10px}
+.tabs button[aria-pressed=true]{color:var(--fb-sea)}
+.tabs button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 -1px;background:var(--fb-tide);height:2px}
+.counts {font-size:14px;color:var(--fb-deep);padding-bottom:8px}
+.counts b {font-size:19px;font-weight:550;color:var(--fb-deep);font-variant-numeric:tabular-nums}
+.routes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 20px;margin-top:7px}
+.routes button {padding-block:17px;font-size:16px;border-bottom:1px solid var(--fb-line);gap:8px}
+.routes small {font-size:12px;color:var(--fb-muted)}
+.routes button span {color:var(--fb-tide);font-size:13px;margin:0 7px}
+.routes button:hover,.tabs button:hover{color:var(--fb-tide);text-decoration:underline;text-underline-offset:4px}
+.footer {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;font-size:13px;color:var(--fb-muted);padding-block:16px}
+.footer a {color:var(--fb-tide);white-space:nowrap}
+@media(min-width:1750px){
+  .hero .sky{max-width:1850px;mask-image:linear-gradient(to right,transparent,black calc(50% - 845px) calc(50% + 845px),transparent)}
+  .hero {background:linear-gradient(to bottom,#06518e var(--sky),var(--color-surface) var(--sky)) 0 var(--head)/100% 100% no-repeat}
+}
+@media(min-width:1001px) and (max-height:800px) {
+  .hero{--sky:min(36svh,28vw);padding-bottom:24px}
+}
+@media(max-width:1150px) {
+  .routes {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .copy p {font-size:15px}
+  :global(html[lang^="en"]) .copy h1 {font-size:3.3vw}
+}
+@media(max-width:999px) {
+  .hero,.offers {--head:62px}
+  .copy p{font-size:14px}
+  .hero {--sky:29vw}
+}
+@media(max-width:700px) {
+  .wrap{width:calc(100% - 32px)}
+  .hero{--sky:clamp(194px,53vw,285px);padding-bottom:24px}
+  .hero{background:linear-gradient(to bottom,#024a90 var(--sky),var(--color-surface) var(--sky)) 0 var(--head)/100% 100% no-repeat}
+  .hero .sky{box-sizing:border-box;padding-top:38px;mask-image:linear-gradient(transparent 38px,black 42%);object-position:98% center}
+  .copy::after{display:none}
+  .copy {justify-content:flex-start;padding-top:17px}
+  .copy h1,:global(html[lang^="en"]) .copy h1{font-size:28px}
+  .copy p {font-size:13px;max-width:80%;margin-top:3px}
+  .offers .wrap{padding-top:calc(var(--head) + 22px);padding-bottom:76px}
+  .offers h2{font-size:21px}
+  .sectionHead{gap:10px;margin-bottom:12px}
+  .sectionHead button{padding:0 9px;gap:5px}
+  .sectionHead time,.sectionHead button {font-size:12px}
+  :global(html[lang^="en"]) .sectionHead time{display:none}
+  .explore {margin-block:16px 8px}
+  .tabs{gap:14px}
+  .counts{font-size:11px;gap:8px}
+  .counts b{font-size:13px}
+  .tabs button,.routes button{font-size:14px}
+  .routes {gap:0 12px}
+  .routes button {gap:3px;padding-block:8px}
+  .routes button span{margin-inline:3px}
+  .routes small {font-size:10px}
+  .footer{font-size:11px}
+  :global(html[lang^="en"]) .routes small{display:none}
+  :global(html[lang^="en"]) .counts {display:none}
+}
+@media(max-width:680px) and (max-height:705px) {
+  .hero {--sky:clamp(116px,21svh,148px)}
+  .copy {padding-top:8px}
+  .copy h1,:global(html[lang^="en"]) .copy h1 {font-size:23px}
+  .copy p {font-size:12px;margin-top:1px}
+  .hero .sky {padding-top:26px;mask-image:linear-gradient(transparent 22px,black 49%);object-position:80% 37%}
+}
+@media(min-width:376px) and (max-width:540px) {
+  .offers {--deal-photo:26%}
+  .sectionHead {gap:12px}
+  :global(html[lang^="zh"]) .sectionHead h2 {flex:0 0 var(--deal-photo)}
+}
+@media(max-width:375px) {
+  .counts,.sectionHead time,.routes small {display:none}
+  .routes button{font-size:13px}
+}

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# Admin console and payment pages are not useful to crawlers.
+Disallow: /admin
+Disallow: /admin/
+Disallow: /payment
+Disallow: /payment/

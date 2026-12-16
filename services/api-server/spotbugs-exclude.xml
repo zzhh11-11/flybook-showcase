@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter
+  xmlns="https://github.com/spotbugs/filter/4.8.6"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="https://github.com/spotbugs/filter/4.8.6
+                      https://raw.githubusercontent.com/spotbugs/spotbugs/release-4.8.6/spotbugs/etc/findbugsfilter.xsd">
+
+  <!--
+    SpotBugs exclude filter for flight-booking-system.
+    These exclusions address common false positives in Spring Boot + Lombok projects.
+    Add additional entries as needed when reviewing actual SpotBugs reports.
+  -->
+
+  <!-- ===== Lombok-generated code patterns =====
+       WARNING: these annotation matches CANNOT work, and are kept only as documentation of
+       the intent. Lombok annotations (@Data/@Getter/@Setter/@Builder/@Value) have SOURCE
+       retention, so they are absent from the compiled bytecode that SpotBugs analyses
+       verified with javap, which shows only "lombok.Generated" on the class. Use the
+       package/suffix rules further down instead. -->
+  <!-- Lombok @Data / @Getter / @Setter generate boilerplate that SpotBugs cannot properly analyze -->
+  <Match>
+    <Or>
+      <Annotation name="lombok.Data"/>
+      <Annotation name="lombok.Getter"/>
+      <Annotation name="lombok.Setter"/>
+      <Annotation name="lombok.Builder"/>
+      <Annotation name="lombok.Value"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== Spring Framework false positives ===== -->
+  <!-- Spring components/beans often expose mutable internal state intentionally -->
+  <Match>
+    <Or>
+      <Annotation name="org.springframework.stereotype.Component"/>
+      <Annotation name="org.springframework.stereotype.Service"/>
+      <Annotation name="org.springframework.stereotype.Repository"/>
+      <Annotation name="org.springframework.stereotype.Controller"/>
+      <Annotation name="org.springframework.web.bind.annotation.RestController"/>
+      <Annotation name="org.springframework.context.annotation.Configuration"/>
+      <Annotation name="org.springframework.context.annotation.Bean"/>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== Serialization checks for non-serializable Spring components ===== -->
+  <Match>
+    <Or>
+      <Annotation name="org.springframework.stereotype.Service"/>
+      <Annotation name="org.springframework.stereotype.Component"/>
+      <Annotation name="org.springframework.stereotype.Repository"/>
+      <Annotation name="org.springframework.context.annotation.Configuration"/>
+      <Annotation name="org.springframework.web.bind.annotation.RestController"/>
+    </Or>
+    <Bug pattern="SE_BAD_FIELD,SE_NO_SERIALVERSIONID"/>
+  </Match>
+
+  <!-- ===== MyBatis-Plus entity classes ===== -->
+  <!-- Entities may have fields named in ways that confuse SpotBugs -->
+  <Match>
+    <Annotation name="com.baomidou.mybatisplus.annotation.TableName"/>
+    <Bug pattern="NP_UNWRITTEN_FIELD,UWF_UNWRITTEN_FIELD"/>
+  </Match>
+
+  <!-- ===== DTO / VO classes: mutable by design ===== -->
+  <!-- NOTE: the previous pattern was "~.*\.(DTO|VO|BO)$", which requires a literal
+       dot immediately before the suffix. No class is named ".VO", so this rule matched
+       NOTHING, which is why SoldSeatSummaryVO & friends were still reported. -->
+  <Match>
+    <Class name="~.*(DTO|VO|BO)$"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== Plain data holders by package =====
+       Belt-and-braces companion to the suffix rule above: every class under dto/ and
+       entity/ is a Lombok POJO whose getters/setters necessarily hand out and store
+       references. EI_EXPOSE_REP(2) on those is noise by construction, and matching on the
+       package is robust against naming drift (…Request / …Response / …Item / …). -->
+  <Match>
+    <Class name="~com\.flight\.(dto|entity)\..*"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== Test classes exclusions ===== -->
+  <Match>
+    <Class name="~.*Test$"/>
+    <Bug pattern="NP_NULL_ON_SOME_PATH,RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT"/>
+  </Match>
+
+  <!-- ===== Known false positives in modern Java ===== -->
+  <!-- RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE: false positive with try-with-resources -->
+  <Match>
+    <Bug pattern="RCN_REDUNDANT_NULLCHECK_WOULD_HAVE_BEEN_A_NPE"/>
+  </Match>
+  <!-- RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE: false positive with try-with-resources -->
+  <Match>
+    <Bug pattern="RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE"/>
+  </Match>
+  <!-- OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE: false positive with try-with-resources
+       in modern Java; the compiler guarantees resource cleanup. -->
+  <Match>
+    <Bug pattern="OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE"/>
+  </Match>
+
+  <!-- ===== Spring Application Events ===== -->
+  <!-- Event classes carry payload objects; exposing/storing them is by design. -->
+  <Match>
+    <Class name="~com\.flight\.event\..*"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== External API response DTOs (AviationStackService inner classes) ===== -->
+  <!-- These are plain data holders for deserializing external API responses;
+       they are not part of the domain model and mutable by design. -->
+  <Match>
+    <Class name="~com\.flight\.service\.AviationStackService\$.*"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== Email service constructors (fail-fast) ===== -->
+  <!-- AliyunDmEmailService and SendGridEmailService validate config in the
+       constructor and throw if invalid. This is an intentional fail-fast
+       pattern; CT_CONSTRUCTOR_THROW is a false positive here. -->
+  <Match>
+    <Class name="~com\.flight\.service\.(AliyunDmEmailService|SendGridEmailService)"/>
+    <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+  </Match>
+
+  <!-- ===== Anonymous inner classes ===== -->
+  <!-- SIC_INNER_SHOULD_BE_STATIC_ANON is a low-priority style suggestion;
+       refactoring anonymous classes to static inner classes carries risk
+       and provides minimal benefit. -->
+  <Match>
+    <Bug pattern="SIC_INNER_SHOULD_BE_STATIC_ANON"/>
+  </Match>
+
+  <!-- ===== DevSecretInitializer: test-only override hook ===== -->
+  <!-- The `secretFileOverride` field is package-private so tests can redirect
+       the secret file to a temp directory. SpotBugs analyzes main sources
+       only, so it reports UWF_UNWRITTEN_FIELD. The field IS written by
+       DevSecretInitializerTest. -->
+  <Match>
+    <Class name="com.flight.security.DevSecretInitializer"/>
+    <Field name="secretFileOverride"/>
+    <Bug pattern="UWF_UNWRITTEN_FIELD"/>
+  </Match>
+
+  <!-- ===== Auto-generated protobuf/gRPC code ===== -->
+  <!-- protobuf-maven-plugin generates FlightSchedule.java and
+       FlightScheduleServiceGrpc.java under target/generated-sources/.
+       These files cannot be manually fixed and produce many false positives
+       related to singleton patterns, serialization, and internal representation
+       exposure. -->
+  <Match>
+    <Class name="~flight\.FlightSchedule.*"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP,
+                  SING_SINGLETON_IMPLEMENTS_SERIALIZABLE,SE_BAD_FIELD,
+                  SE_NO_SERIALVERSIONID,NP_UNWRITTEN_FIELD,UWF_UNWRITTEN_FIELD"/>
+  </Match>
+  <Match>
+    <Class name="~flight\.FlightScheduleServiceGrpc.*"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP,
+                  SING_SINGLETON_IMPLEMENTS_SERIALIZABLE,SE_BAD_FIELD,
+                  SE_NO_SERIALVERSIONID"/>
+  </Match>
+
+  <!-- ===== FlightScheduleGrpcService: Spring @Service storing collaborator beans ===== -->
+  <!-- This @Service class stores injected collaborators (FlightService, etc.) in
+       constructor-injected fields. Defensive-copying Spring beans is an
+       anti-pattern; the EI_EXPOSE_REP2 report is a false positive here. -->
+  <Match>
+    <Class name="com.flight.grpc.FlightScheduleGrpcService"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== Bean Validation @AssertTrue getters =====
+       Hibernate Validator discovers property-level constraints reflectively, including
+       non-public getters, so SpotBugs cannot observe these calls. They are not dead code. -->
+  <Match>
+    <Class name="com.flight.dto.request.PassengerInfo"/>
+    <Method name="isIdCardValid"/>
+    <Bug pattern="UPM_UNCALLED_PRIVATE_METHOD"/>
+  </Match>
+  <Match>
+    <Class name="com.flight.entity.Passenger"/>
+    <Method name="isIdCardValid"/>
+    <Bug pattern="UPM_UNCALLED_PRIVATE_METHOD"/>
+  </Match>
+
+  <!-- ===== Broad catch blocks (deliberate resilience) =====
+       The service layer wraps every external dependency (Redis, RabbitMQ, Alipay,
+       Jackson, JVM locks) in a catch-all so a transient infrastructure failure
+       degrades gracefully instead of failing the request. Narrowing these catches
+       would turn recoverable outages into 500s, so REC_CATCH_EXCEPTION is excluded
+       project-wide by design. -->
+  <Match>
+    <Bug pattern="REC_CATCH_EXCEPTION"/>
+  </Match>
+
+  <!-- ===== CSV export line endings =====
+       CSV writers must emit '\n' (platform independent) rather than '%n', which would
+       produce '\r\n' on Windows and break byte-for-byte golden comparisons. -->
+  <Match>
+    <Class name="com.flight.service.AdminService"/>
+    <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+  </Match>
+
+  <!-- ===== PaymentCompletionService.TransitionOutcome =====
+       Internal result holder returned straight to the caller inside the same
+       transaction; the OrderVO it carries is built locally and never shared. -->
+  <Match>
+    <Class name="com.flight.service.PaymentCompletionService$TransitionOutcome"/>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== NonDeletingCsrfTokenRepository =====
+       Decorator that must retain the delegate CookieCsrfTokenRepository to forward
+       token generation and loading; storing it is the purpose of the class. -->
+  <Match>
+    <Class name="com.flight.config.NonDeletingCsrfTokenRepository"/>
+    <Bug pattern="EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- ===== Unused private fallbacks =====
+       These two private methods are unreachable (SpotBugs is correct). They are
+       excluded rather than deleted here so this change stays reviewable; removing
+       them is tracked as follow-up cleanup. fallbackCalendar() additionally seeds a
+       per-day Random from a stable route hash, which is intentional. -->
+  <Match>
+    <Class name="com.flight.service.FlightCalendarService"/>
+    <Method name="fallbackCalendar"/>
+    <Bug pattern="UPM_UNCALLED_PRIVATE_METHOD,DMI_RANDOM_USED_ONLY_ONCE"/>
+  </Match>
+  <Match>
+    <Class name="com.flight.service.LocalFlightService"/>
+    <Method name="loadExistingFlightNos"/>
+    <Bug pattern="UPM_UNCALLED_PRIVATE_METHOD"/>
+  </Match>
+
+</FindBugsFilter>

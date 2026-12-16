@@ -1,0 +1,277 @@
+/* ══════════════════════════════════════════
+   Mobile / Touch Optimizations
+   Apple HIG + Material Design best practices
+   ══════════════════════════════════════════ */
+
+/* ── Base touch optimizations (all screens) ── */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Prevent pull-to-refresh on mobile ── */
+@media (max-width: 768px) {
+  body {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* ── Prevent pull-to-refresh on PWA standalone ── */
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* ── Smooth scrolling for overflow containers ── */
+[style*="overflow"],
+.ant-table-body,
+.ant-modal-body,
+.ant-drawer-body {
+  -webkit-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+}
+
+/* ══════════════════════════════════════════
+   Mobile Breakpoint: max-width 768px
+   ══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* ── Minimum touch target 44x44px (Apple HIG) ── */
+  button,
+  a,
+  [role="button"],
+  .ant-btn,
+  .ant-radio-wrapper,
+  .ant-checkbox-wrapper,
+  .ant-switch,
+  .ant-select-selector,
+  .ant-picker-input input,
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* ── Prevent iOS zoom on input focus (min 16px font-size) ── */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea,
+  .ant-input,
+  .ant-picker-input input,
+  .ant-select-selection-search-input,
+  .ant-select-selection-item,
+  .ant-input-number-input {
+    font-size: 16px !important;
+  }
+
+  /* ── Increase spacing between touch targets ── */
+  .ant-radio-group .ant-radio-wrapper,
+  .ant-checkbox-group .ant-checkbox-wrapper {
+    margin-right: 12px;
+    padding: 8px 0;
+  }
+
+  /* ── Touch-friendly card interactions ── */
+  .ant-card-hoverable:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+  }
+
+  /* ── Larger close/modal buttons ── */
+  .ant-modal-close {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Full-width buttons on mobile ── */
+  .ant-modal-footer .ant-btn,
+  .ant-drawer-footer .ant-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 20px;
+  }
+
+  /* ── Prevent sticky hover states on touch ── */
+  @media (hover: none) {
+    *:hover {
+      /* Reset hover styles that may stick on touch devices */
+    }
+  }
+
+  /* ── Native date picker as fallback ──
+     When a native date input is used, style it consistently */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid #D9D9D9;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #0F172A;
+    width: 100%;
+    box-sizing: border-box;
+    font-family: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  input[type="date"]:focus,
+  input[type="time"]:focus,
+  input[type="datetime-local"]:focus {
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    outline: none;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+    padding: 4px;
+  }
+
+  /* ── Dark mode native inputs ── */
+  [data-theme="dark"] input[type="date"],
+  [data-theme="dark"] input[type="time"],
+  [data-theme="dark"] input[type="datetime-local"] {
+    background: #1F1F1F;
+    border-color: #303030;
+    color: #E8E8E8;
+  }
+}
+
+/* ══════════════════════════════════════════
+   Small mobile: max-width 480px
+   ══════════════════════════════════════════ */
+@media (max-width: 480px) {
+  /* ── Further reduce padding for small screens ── */
+  .ant-card-body {
+    padding: 12px;
+  }
+
+  .ant-modal-body {
+    padding: 16px;
+  }
+
+  /* ── Stack form items vertically ── */
+  .ant-form-inline .ant-form-item {
+    margin-right: 0;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  /* ── Seat map touch optimization ── */
+  .seat-map-cell {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  /* ── Tappable table rows ── */
+  .ant-table-tbody > tr > td {
+    padding: 12px 8px;
+  }
+}
+
+/* ══════════════════════════════════════════
+   Seat Map Touch Enhancements
+   ══════════════════════════════════════════ */
+@media (pointer: coarse) {
+  /* On touch devices, increase seat hit area */
+  [class*="seat"],
+  [class*="Seat"] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: rgba(79, 70, 229, 0.15);
+  }
+}
+
+/* ── Seat selection active feedback ── */
+.seat-touch-active:active {
+  transform: scale(0.9);
+  transition: transform 0.1s ease;
+}
+
+/* ══════════════════════════════════════════
+   Safe Area for Notch Devices (iOS)
+   ══════════════════════════════════════════ */
+@supports (padding: env(safe-area-inset-top)) {
+  .safe-area-top { padding-top: env(safe-area-inset-top); }
+  .safe-area-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .safe-area-left { padding-left: env(safe-area-inset-left); }
+  .safe-area-right { padding-right: env(safe-area-inset-right); }
+
+  /* Auto-apply safe area to bottom nav */
+  .bottom-nav,
+  [class*="BottomNav"] {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4px);
+  }
+}
+
+/* ══════════════════════════════════════════
+   Haptic / Active Feedback
+   ══════════════════════════════════════════ */
+@media (pointer: coarse) {
+  .ant-btn:active,
+  .ant-card-hoverable:active,
+  [role="button"]:active {
+    transform: scale(.97);
+    transition: transform .1s ease;
+  }
+
+  /* Card press effect */
+  .ant-card-hoverable {
+    -webkit-tap-highlight-color: rgba(79,70,229,.08);
+  }
+
+  /* Tag press feedback */
+  .ant-tag:active {
+    opacity: .7;
+  }
+}
+
+/* ══════════════════════════════════════════
+   Bottom Sheet / Action Sheet
+   ══════════════════════════════════════════ */
+.bottom-sheet {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  overflow: hidden;
+  box-shadow: 0 -4px 24px rgba(0,0,0,.08);
+}
+
+.bottom-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-text-tertiary);
+  margin: 8px auto 12px;
+}
+
+/* ══════════════════════════════════════════
+   Pull-to-Refresh Indicator
+   ══════════════════════════════════════════ */
+.pull-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+}
+
+/* ══════════════════════════════════════════
+   Desktop �?Tablet breakpoint
+   ══════════════════════════════════════════ */
+@media (min-width: 769px) and (max-width: 1024px) {
+  /* Slightly larger touch targets on tablets */
+  .ant-btn { min-height: 40px; }
+  .ant-menu-item { padding: 0 14px !important; }
+}

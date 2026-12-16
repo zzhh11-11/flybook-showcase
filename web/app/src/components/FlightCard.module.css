@@ -1,0 +1,156 @@
+.wrapper { margin-bottom: 16px; }
+
+.card {
+  border-radius: 16px;
+  border: 1px solid #E8ECF1;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.03);
+  transition: box-shadow .25s ease, transform .25s ease, border-color .25s ease;
+}
+.card:hover {
+  border-color: #b7dfe3;
+  box-shadow: 0 8px 30px rgba(0, 117, 131,.08), 0 2px 8px rgba(0,0,0,.05);
+  transform: translateY(-2px);
+}
+.cardCancelled { opacity: .55; pointer-events: none; }
+.cardSelected {
+  border-color: #007583;
+  box-shadow: 0 0 0 2px rgba(0, 117, 131, 0.15), 0 8px 24px rgba(0, 117, 131, 0.12);
+}
+.accentBar { height: 3px; width: 100%; }
+
+.compareBar {
+  background: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 6px 16px;
+  font-size: 13px;
+}
+
+.compareLabel {
+  color: #475569;
+  font-weight: 500;
+}
+
+.inner { display: flex; align-items: stretch; min-height: 140px; position: relative; }
+
+.favoriteRow {
+  position: absolute;
+  top: 10px;
+  right: 151px;
+  z-index: 3;
+}
+
+/* LEFT: Airline */
+.airlineCol {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 20px 18px; background: #FAFBFC; border-right: 1px solid #F1F5F9; min-width: 100px; flex-shrink: 0;
+}
+.airlineAvatar {
+  width: 44px; height: 44px; border-radius: 12px;
+  /* 品牌浅底 + 描边：比饱和渐变更克制，让价格与 CTA 承担视觉重量 */
+  background: #eaf7f7; border: 1px solid #b7dfe3;
+  display: flex; align-items: center; justify-content: center;
+}
+.airlineInitial { color: #005E69; font-size: 18px; font-weight: 700; }
+.airlineName { font-size: 13px; color: #334155; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.flightNo {
+  font-family: var(--font-mono);
+  font-size: 12px; font-weight: 600; color: #0F172A;
+  letter-spacing: 0.06em; text-align: center;
+}
+
+/* CENTER: Route */
+.routeCol { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 24px; gap: 10px; min-width: 0; }
+
+.timeRow { display: flex; align-items: center; gap: 12px; }
+.timeBlock { text-align: center; min-width: 52px; overflow: hidden; }
+.timeMain { font-size: 26px; font-weight: 700; color: #0F172A; line-height: 1.15; display: block; word-break: break-word; }
+.timeSub { font-size: 11px; color: #64748B; display: block; margin-top: 2px; font-weight: 500; }
+
+.flightPath { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pathDuration { font-size: 11px; color: #64748B; font-weight: 500; }
+.pathLine { display: flex; align-items: center; width: 100%; gap: 0; }
+.pathDot { width: 6px; height: 6px; border-radius: 50%; background: #007583; flex-shrink: 0; }
+/* 虚线航迹：与首页/认证页的 dashed 航线弧同一语言 */
+.pathBar { flex: 1; height: 0; border-top: 1.5px dashed #CBD5E1; background: none; }
+.pathPlane { font-size: 13px; color: #007583; flex-shrink: 0; margin-left: -4px; }
+.pathLabel { font-size: 10px; color: #64748B; font-weight: 500; }
+
+.airportRow { display: flex; justify-content: space-between; gap: 12px; }
+.airportMeta { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+/* 机场三字码：等宽 + 字距，航班信息板质感 */
+.airportCode {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600; color: #475569;
+  letter-spacing: 0.12em; flex-shrink: 0;
+}
+.airportName {
+  font-size: 11px; color: #64748B;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.tagRow { display: flex; gap: 6px; flex-wrap: wrap; }
+.tagRow :global(.ant-tag) { font-size: 11px; margin: 0; }
+
+/* RIGHT: Price + CTA */
+.actionCol {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-end;
+  padding: 16px 24px; border-left: 1px solid #F1F5F9; min-width: 170px; gap: 12px;
+}
+.priceBox { text-align: right; }
+.bestPrice { font-size: 24px; font-weight: 700; color: var(--fb-fare); line-height: 1; display: block; font-variant-numeric: tabular-nums; }
+.fromLabel { font-size: 11px; font-weight: 400; color: #64748B; margin-left: 2px; }
+.cabinList { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; }
+.cabinRow { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 6px; border-radius: 6px; }
+.cabinRowBest { background: #eaf7f7; }
+.cabinDot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.cabinName { color: #64748B; min-width: 40px; }
+.cabinPrice { color: #334155; font-weight: 600; min-width: 48px; }
+.cabinStock { color: #64748B; font-size: 11px; }
+.fromLabel { font-size: 12px; font-weight: 400; color: #64748B; }
+
+/* WCAG AA: darken secondary text and the light preset tags in the card. */
+.cabinName,
+.cabinStock,
+.fromLabel { color: #475569; }
+.tagRow :global(.ant-tag-green) { color: #237804; }
+.tagRow :global(.ant-tag-orange) { color: #ad4e00; }
+.tagRow :global(.ant-tag-red) { color: #a8071a; }
+.tagRow :global(.ant-tag-blue) { color: #0958d9; }
+
+.bookBtn { border-radius: 12px; height: 42px; font-weight: 600; padding: 0 28px; box-shadow: 0 2px 8px rgba(0, 117, 131,.2); }
+
+/* Recommend banner */
+.recommendBanner { display: flex; align-items: center; gap: 8px; padding: 8px 20px; background: linear-gradient(135deg, #eaf7f7, #eff8fa); border-bottom: 1px solid #c6e9eb; font-size: 12px; }
+.recommendText { color: #005E69; font-weight: 500; flex: 1; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .favoriteRow { right: 12px; }
+  .inner { flex-wrap: wrap; }
+  .airlineCol { flex-direction: row; padding: 12px 20px; min-width: 100%; border-right: none; border-bottom: 1px solid #F1F5F9; gap: 12px; }
+  .routeCol { flex: 1 1 100%; padding: 14px 20px; }
+  .actionCol { flex: 1 1 100%; flex-direction: row; justify-content: space-between; padding: 14px 20px; border-left: none; border-top: 1px solid #F1F5F9; align-items: center; }
+  .priceBox { text-align: left; }
+}
+
+@media (max-width: 520px) {
+  .timeMain { font-size: 22px; }
+  .actionCol { flex-direction: column; align-items: stretch; }
+  .bestPrice { font-size: 20px; }
+}
+
+/* Dark mode */
+:global([data-theme="dark"]) .card { background: var(--color-surface); border-color: var(--color-border); }
+:global([data-theme="dark"]) .card:hover { border-color: var(--color-primary-light); }
+:global([data-theme="dark"]) .airlineCol { background: #1E293B; border-right-color: var(--color-border); }
+:global([data-theme="dark"]) .timeMain { color: var(--color-text); }
+:global([data-theme="dark"]) .actionCol { border-left-color: var(--color-border); }
+:global([data-theme="dark"]) .airlineAvatar { background: #1E293B; border-color: var(--color-border); }
+:global([data-theme="dark"]) .airlineInitial { color: #93C5FD; }
+:global([data-theme="dark"]) .flightNo { color: var(--color-text); }
+:global([data-theme="dark"]) .airportCode { color: #CBD5E1; }
+:global([data-theme="dark"]) .airportName { color: var(--color-text-secondary); }
+:global([data-theme="dark"]) .pathBar { border-top-color: #334155; }
+:global([data-theme="dark"]) .bestPrice { color: #FCA5A5; }

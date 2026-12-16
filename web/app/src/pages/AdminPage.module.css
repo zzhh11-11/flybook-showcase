@@ -1,0 +1,309 @@
+.page {
+  min-height: 60vh;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/* ── Page Title ── */
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.kicker {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #64748B;
+}
+
+.pageTitle {
+  margin-bottom: 0 !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  letter-spacing: -0.4px !important;
+}
+
+.pageSubtitle {
+  font-size: 13px;
+  color: #64748B;
+  display: block;
+  margin-top: 2px;
+}
+
+/* ── Tabs ── */
+.page :global(.ant-tabs-nav) {
+  margin-bottom: 28px;
+}
+
+.page :global(.ant-tabs-tab) {
+  font-weight: 500;
+  font-size: 14px;
+  color: #475569;
+  padding: 10px 22px;
+  border-radius: 10px;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page :global(.ant-tabs-tab:hover) {
+  color: #4F46E5;
+  background: #F1F5F9;
+}
+
+.page :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+  color: #4F46E5;
+  font-weight: 600;
+}
+
+.page :global(.ant-tabs-ink-bar) {
+  background: linear-gradient(90deg, #4F46E5, #6366F1);
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+}
+
+/* ── Module entry grid ──
+   原来是「分组卡片里再套 15 个 hoverable 卡片」，每张卡还各配一种图标颜色，
+   整屏看下来是一堆互不相干的彩色方块。这里把入口统一成平铺的砖：
+   透明底、无边框，只有 hover 时才出现描边与浅底，图标统一用墨色。
+   图标颜色由 TSX 里的内联 style 指定，必须用 !important 才能覆盖。 */
+.moduleGrid :global(.ant-card) {
+  height: 100%;
+  background: transparent;
+  border: 1px dashed transparent;
+  border-radius: 12px;
+  box-shadow: none;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.moduleGrid :global(.ant-card .ant-card-body) {
+  padding: 12px 14px;
+}
+
+.moduleGrid :global(a:hover .ant-card) {
+  border-color: #CBD5E1;
+  background: #F8FAFC;
+  transform: translateY(-2px);
+}
+
+.moduleGrid :global(.ant-card .anticon) {
+  color: #475569 !important;
+  font-size: 20px !important;
+}
+
+.moduleGrid :global(a:hover .ant-card .anticon) {
+  color: #B45309 !important;
+}
+
+.moduleGrid :global(.ant-typography) {
+  font-size: 13px;
+}
+
+.moduleGrid :global(.ant-typography-secondary) {
+  color: #64748B !important;
+}
+
+/* ── Tab panels ── */
+.dashboardTab {
+  padding: 0;
+}
+
+.flightsTab {
+  padding: 0;
+}
+
+/* ── Order card ── */
+.orderCard {
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.orderCard:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.orderCard :global(.ant-card-head) {
+  border-bottom: 1px solid #E2E8F0;
+  padding: 18px 24px;
+  min-height: auto;
+  background: linear-gradient(180deg, #FAFBFC 0%, #FFFFFF 100%);
+}
+
+.orderCard :global(.ant-card-head-title) {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.orderCard :global(.ant-card-body) {
+  padding: 0;
+}
+
+.orderCard :global(.ant-table-thead > tr > th) {
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  color: #475569;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.orderCard :global(.ant-table-tbody > tr > td) {
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.orderCard :global(.ant-table-tbody > tr:hover > td) {
+  background-color: #F8FAFC !important;
+}
+
+.orderCardHeader {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.orderCardHeader :global(.ant-btn) {
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 13px;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.orderCardHeader :global(.ant-btn):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Audit log section ── */
+.auditTable {
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.3s ease;
+}
+
+.auditTable:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Audit filter card ── */
+.auditTable :global(.ant-card) {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid #F1F5F9;
+  box-shadow: none;
+}
+
+.auditTable :global(.ant-card-body) {
+  padding: 18px 24px;
+}
+
+/* ── Audit filter controls ── */
+.auditTable :global(.ant-picker) {
+  border-radius: 10px;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.auditTable :global(.ant-picker):hover {
+  border-color: #A5B4FC;
+}
+
+.auditTable :global(.ant-select-selector) {
+  border-radius: 10px !important;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.auditTable :global(.ant-select):hover .ant-select-selector {
+  border-color: #A5B4FC !important;
+}
+
+/* ── Audit table ── */
+.auditTable :global(.ant-table) {
+  font-size: 13px;
+}
+
+.auditTable :global(.ant-table-thead > tr > th) {
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  color: #475569;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 12px 16px;
+}
+
+.auditTable :global(.ant-table-tbody > tr > td) {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 12px 16px;
+  color: #334155;
+}
+
+/* ── Audit row hover with left accent ── */
+.auditTable :global(.ant-table-tbody > tr) {
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  border-left: 3px solid transparent;
+}
+
+.auditTable :global(.ant-table-tbody > tr:hover > td) {
+  background-color: #F8FAFC !important;
+}
+
+.auditTable :global(.ant-table-tbody > tr:hover) {
+  border-left-color: #4F46E5;
+}
+
+/* ── Audit pagination ── */
+.auditTable :global(.ant-pagination) {
+  margin: 16px 24px !important;
+}
+
+/* ── Animated tab transitions ── */
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .pageTitle {
+    font-size: 22px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .orderCard :global(.ant-card-head) {
+    padding: 14px 16px;
+  }
+
+  .orderCardHeader {
+    flex-wrap: wrap;
+  }
+
+  .auditTable :global(.ant-card-body) {
+    padding: 14px 16px;
+  }
+}

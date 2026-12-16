@@ -1,0 +1,321 @@
+.page {
+  width: 100%;
+}
+.page .filterToggle { display:none; }
+@media(max-width:991px) {
+  .page .filterToggle { display:block; margin-bottom:12px; height:42px; color:var(--fb-tide); }
+  .filterToggle[aria-expanded="true"] { background:var(--fb-mist); }
+  .closedFilters { display:none; }
+  .resultsHeader :global(button.ant-switch) { min-height:0; }
+  .page .resultsHeader { padding:12px; gap:8px; flex-wrap:wrap; }
+}
+
+/* ── Hero Section ── */
+.heroSection {padding-block:12px 24px}
+.heroSection .heroTitle {font-size:clamp(26px,3vw,34px);line-height:1.35;margin:0;color:var(--fb-deep)}
+.heroSection .heroSubtitle {display:block;color:var(--fb-muted);margin:6px 0 24px;font-size:15px}
+.flightNoSearch {display:flex;align-items:center;gap:10px;max-width:460px;margin-top:22px}
+.flightNoSearch > span {min-width:0;flex:1;height:44px}
+.flightNoSearch input::placeholder {color:var(--fb-muted)}
+.flightNoSearch button {height:44px;color:var(--fb-tide);border-color:currentColor;padding-inline:20px}
+.history {display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.history button {background:transparent;border:0;color:var(--fb-tide);font:inherit;cursor:pointer;min-height:44px}
+.history button:hover {text-decoration:underline;text-underline-offset:4px}
+
+/* ── Results Container ── */
+.resultsContainer {
+  width: 100%;
+}
+
+.resultsArea {
+  min-height: 480px;
+}
+
+.resultsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+}
+
+.resultsCount {
+  font-size: 14px;
+  color: #64748B;
+}
+
+.resultHeader {
+  font-size: 14px;
+  color: #64748B;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.paginationBottom {
+  text-align: center;
+  margin-top: 28px;
+  margin-bottom: 36px;
+}
+
+.resultTabs {
+  margin-bottom: 8px;
+}
+
+.resultTabs :global(.ant-tabs-nav) {
+  margin-bottom: 16px;
+}
+
+.resultTabs :global(.ant-tabs-tab) {
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.resultTabs :global(.ant-tabs-tab:hover) {
+  color: #007583;
+}
+
+.resultTabs :global(.ant-tabs-tab-active) {
+  font-weight: 600;
+}
+
+/* ── Sections ── */
+.sectionBlock {
+  margin-bottom: 28px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0F172A;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.tagClickable {
+  cursor: pointer;
+  padding: 4px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tagClickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 117, 131, 0.1);
+}
+
+/* ── Destinations ── */
+.destinationsSection {
+  margin-top: 8px;
+}
+
+.destSectionTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 20px;
+  letter-spacing: -0.3px;
+}
+
+.destCard {
+  border-radius: 16px;
+  text-align: center;
+  overflow: hidden;
+  border: 1px solid #E2E8F0;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFBFC 100%);
+}
+
+.destCard:hover {
+  border-color: #89c8ce;
+  box-shadow: 0 12px 32px rgba(0, 117, 131, 0.1), 0 4px 12px rgba(0, 0, 0, 0.06);
+  transform: translateY(-3px);
+}
+
+.destIcon {
+  font-size: 36px;
+  margin-bottom: 6px;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.destCard:hover .destIcon {
+  transform: scale(1.1);
+}
+
+.destCity {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.destDesc {
+  font-size: 12px;
+  color: #64748B;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.destTag {
+  font-size: 11px;
+  padding: 0 8px;
+  line-height: 22px;
+  border-radius: 4px;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.destCard:hover .destTag {
+  background: #007583;
+  color: #fff;
+}
+
+/* ── Empty State ── */
+.emptyState {
+  text-align: center;
+  padding: 60px 0 32px;
+}
+
+.emptyText {
+  color: #64748B;
+  margin-top: 8px;
+  display: block;
+}
+
+.emptySuggestions {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #F8FAFC;
+  border-radius: 10px;
+  display: inline-block;
+}
+
+.emptySuggestTags {
+  margin-top: 8px;
+}
+
+.emptySuggestTags :global(.ant-tag) {
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.emptySuggestTags :global(.ant-tag):hover {
+  transform: translateY(-1px);
+}
+
+/* ── Itinerary ── */
+.itineraryCard {
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.itineraryCard:hover {
+  border-color: #FDE68A;
+  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.1), 0 2px 8px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.itineraryBadgeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #E2E8F0;
+}
+
+.itineraryTransitInfo {
+  font-size: 12px;
+  color: #92400E;
+  background: #FEF3C7;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.itinerarySegment {
+  padding: 4px 0;
+}
+
+.itineraryConnection {
+  font-size: 12px;
+  color: #64748B;
+}
+
+.itineraryFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.itineraryDuration {
+  font-size: 13px;
+  color: #64748B;
+}
+
+.itineraryPrice {
+  color: #D97706;
+  font-size: 20px;
+  font-weight: 700;
+  transition: transform 0.3s ease;
+}
+
+.itineraryCard:hover .itineraryPrice {
+  transform: scale(1.05);
+}
+
+/* ── Transit Section ── */
+.transitSection {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 2px solid #E2E8F0;
+}
+
+.transitSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+/* ── Skeleton ── */
+.skeletonItem {
+  margin-bottom: 16px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .resultsHeader {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .resultsArea {
+    min-height: 320px;
+  }
+  .emptyState {
+    padding: 48px 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .heroSection .heroSubtitle {font-size:14px;margin-bottom:16px}
+  .flightNoSearch {margin-top:14px}
+  .virtualListContainer {
+    margin: 0 -8px;
+  }
+}
+
+/* ── Virtual list container ── */
+.virtualListContainer {
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 8px 0;
+}

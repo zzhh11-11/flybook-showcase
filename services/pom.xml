@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Parent POM for all Java services in the Flight Booking System.
+
+        Centralizes dependency versions that are shared between the API
+        Gateway and the API Server so the two services can never drift
+        on a critical library (jjwt, resilience4j, logback-encoder, etc.).
+
+        SECURITY: Spring Boot is pinned to 3.2.6 to keep the fix for
+        CVE-2024-38807 (signature forgery) on both services.
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.6</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.flight</groupId>
+    <artifactId>flight-services</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>flight-services</name>
+    <description>Flight Booking System - All Java Services (Parent POM)</description>
+
+    <modules>
+        <module>api-gateway</module>
+        <module>api-server</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <!-- Spring Boot version is inherited from spring-boot-starter-parent -->
+        <!-- Spring Cloud -->
+        <spring-cloud.version>2023.0.1</spring-cloud.version>
+        <!-- JWT (security-critical: pinned to 0.12.6 for CVE-2024-31861/31862) -->
+        <jjwt.version>0.12.6</jjwt.version>
+        <!-- Lombok (compile-time only) -->
+        <lombok.version>1.18.36</lombok.version>
+        <!-- Resilience4j (circuit breaker, retry, rate limiter) -->
+        <resilience4j.version>2.2.0</resilience4j.version>
+        <!-- Observability -->
+        <micrometer-tracing.version>1.3.8</micrometer-tracing.version>
+        <logstash-logback.version>7.4</logstash-logback.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud BOM (provides Spring Cloud Gateway, OpenFeign, etc.) -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- JJWT: API + impl + jackson. Pinned to 0.12.6 for security. -->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+                <scope>runtime</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
+                <scope>runtime</scope>
+            </dependency>
+
+            <!-- Resilience4j BOM -->
+            <dependency>
+                <groupId>io.github.resilience4j</groupId>
+                <artifactId>resilience4j-bom</artifactId>
+                <version>${resilience4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- OpenTelemetry tracing bridge (Micrometer -> OTel) -->
+            <dependency>
+                <groupId>io.micrometer</groupId>
+                <artifactId>micrometer-tracing-bridge-otel</artifactId>
+                <version>${micrometer-tracing.version}</version>
+            </dependency>
+
+            <!-- Structured JSON logging (logback -> JSON for log aggregators) -->
+            <dependency>
+                <groupId>net.logstash.logback</groupId>
+                <artifactId>logstash-logback-encoder</artifactId>
+                <version>${logstash-logback.version}</version>
+            </dependency>
+
+            <!-- Lombok: compile-time only, never bundled in JARs -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <!-- Internal: API Server modules. Centralized here so the gateway
+                 could one day reference the same DTO/exception types. -->
+            <dependency>
+                <groupId>com.flight</groupId>
+                <artifactId>flight-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

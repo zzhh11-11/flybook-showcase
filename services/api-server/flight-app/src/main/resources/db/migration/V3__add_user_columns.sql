@@ -1,0 +1,2 @@
+-- V3: Columns already created by V1__init_schema.sql (miles, member_level, oauth_provider, oauth_id)
+-- This migration is intentionally a no-op to preserve Flyway version history.

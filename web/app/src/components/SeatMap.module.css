@@ -1,0 +1,491 @@
+/* ===== SeatMap Container ===== */
+.container {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+/* ===== Legend ===== */
+.legend {
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px 5px 5px;
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  border-radius: 20px;
+  border: 1px solid #E2E8F0;
+  transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.legendItem:hover {
+  border-color: #A5B4FC;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.06);
+}
+
+.legendColor {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.legendLabel {
+  font-size: 12px;
+  color: #475569;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* ===== Custom Cabin Tabs (no ResizeObserver, no jitter) ===== */
+.cabinTabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 0;
+  background: #F1F5F9;
+  border-radius: 12px 12px 0 0;
+  padding: 4px;
+}
+
+.cabinTab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 10px;
+  font-family: inherit;
+}
+
+.cabinTab:hover {
+  color: #4F46E5;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.cabinTabActive {
+  background: #FFFFFF;
+  color: #4F46E5;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== Old Cabin Tabs (unused, kept for reference) ===== */
+.cabinTabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cabinTabCount {
+  font-size: 11px;
+  color: #64748B;
+  font-weight: 400;
+}
+
+/* Override Ant Design tab styles for a cleaner look */
+.container :global(.ant-tabs-nav) {
+  margin-bottom: 0 !important;
+}
+
+.container :global(.ant-tabs-tab) {
+  padding: 12px 24px !important;
+  font-weight: 500;
+  transition: transform 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+  border-radius: 8px 8px 0 0;
+}
+
+.container :global(.ant-tabs-tab:hover) {
+  color: #4F46E5 !important;
+  background: rgba(239, 246, 255, 0.5);
+}
+
+.container :global(.ant-tabs-tab-active) {
+  background: transparent !important;
+}
+
+.container :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+  color: #4F46E5 !important;
+  font-weight: 600;
+}
+
+.container :global(.ant-tabs-ink-bar) {
+  background: linear-gradient(90deg, #4F46E5, #6366F1);
+  height: 2.5px !important;
+  border-radius: 2px 2px 0 0;
+}
+
+/* ===== Cabin Area (airplane body) ===== */
+.cabinArea {
+  overflow: hidden;
+  padding: 24px 16px 28px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 30%, #F8FAFC 100%);
+  border-radius: 0 0 12px 12px;
+  border: 1px solid #E2E8F0;
+  border-top: none;
+  position: relative;
+}
+
+/* ===== Cockpit (airplane nose) ===== */
+.cockpit {
+  width: 80px;
+  height: 40px;
+  margin: 0 auto 24px;
+  background: linear-gradient(135deg, #C7D2FE 0%, #A5B4FC 50%, #60A5FA 100%);
+  clip-path: polygon(50% 0%, 6% 100%, 94% 100%);
+  position: relative;
+  box-shadow: 0 2px 8px rgba(96, 165, 250, 0.3);
+}
+
+/* Subtle glass windshield line */
+.cockpit::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 2px;
+}
+
+/* Airplane body outline */
+.cabinArea::before {
+  content: '';
+  position: absolute;
+  top: 68px;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 48px 48px 16px 16px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== Seat Grid ===== */
+.seatGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 600px;
+  padding-bottom: 4px;
+}
+
+/* ===== Seat Row ===== */
+.seatRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  position: relative;
+  transition: background-color 0.25s ease;
+}
+
+.seatRow:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.seatRowEmergency {
+  background: #FEF3C7;
+  border-left: 3px solid #F97316;
+  padding-left: 7px;
+}
+
+.seatRowEmergency::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #F97316;
+  border-radius: 0 2px 2px 0;
+}
+
+.seatRowLabel {
+  width: 30px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748B;
+  text-align: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+/* ===== Seat Cells Container ===== */
+.cells {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  justify-content: center;
+}
+
+/* ===== Seat Cell Base ===== */
+.seatCell {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2px solid;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.seatCell:active {
+  transform: scale(0.88);
+}
+
+/* ===== Seat Status: Available ===== */
+.seatAvailable {
+  background: linear-gradient(135deg, #E0E7FF 0%, #EEF2FF 100%);
+  border-color: #4F46E5;
+  color: #4F46E5;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(79, 70, 229, 0.1);
+}
+
+.seatAvailable:hover {
+  background: linear-gradient(135deg, #C7D2FE 0%, #E0E7FF 100%);
+  border-color: #4338CA;
+  color: #4338CA;
+  transform: scale(1.12);
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+  z-index: 2;
+}
+
+/* ===== Seat Status: Sold ===== */
+.seatSold {
+  background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+  border-color: #CBD5E1;
+  color: #64748B;
+  cursor: not-allowed;
+}
+
+/* ===== Seat Status: Locked ===== */
+.seatLocked {
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-color: #F97316;
+  color: #F97316;
+  cursor: not-allowed;
+}
+
+/* ===== Seat Status: Unavailable ===== */
+.seatUnavailable {
+  background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+  border-color: #EF4444;
+  color: #EF4444;
+  cursor: not-allowed;
+}
+
+/* ===== Seat Status: Passenger Selected ===== */
+.seatPassengerSelected {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1;
+}
+
+.passengerBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== Seat Status: Selected ===== */
+.seatSelected {
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%) !important;
+  border-color: #4338CA !important;
+  color: #FFFFFF !important;
+  transform: scale(1.12);
+  box-shadow: 0 4px 18px rgba(79, 70, 229, 0.45);
+  z-index: 2;
+}
+
+.seatSelected:hover {
+  background: linear-gradient(135deg, #4338CA 0%, #4F46E5 100%) !important;
+}
+
+/* ===== Seat Number Inside Cell ===== */
+.seatNumber {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.3px;
+}
+
+/* ===== Window Seat Label ===== */
+.windowLabel {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 7px;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ===== Aisle Gap ===== */
+.aisle {
+  width: 30px;
+  height: 40px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Dashed center line inside aisle */
+.aisle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 0;
+  border-left: 1px dashed #CBD5E1;
+}
+
+/* ===== Empty Cell (no seat at this position) ===== */
+.emptyCell {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  visibility: hidden;
+}
+
+/* ===== Emergency Exit Badge ===== */
+.emergencyBadge {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+  color: #FFFFFF;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  line-height: 1.3;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.3);
+  z-index: 2;
+}
+
+/* ===== Responsive Sizing ===== */
+@media (max-width: 576px) {
+  .container {
+    overflow-x: auto;
+  }
+
+  .seatCell {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .seatNumber {
+    font-size: 10px;
+  }
+
+  .aisle {
+    width: 24px;
+    height: 36px;
+  }
+
+  .emptyCell {
+    width: 36px;
+    height: 36px;
+  }
+
+  .seatRowLabel {
+    width: 24px;
+    font-size: 10px;
+  }
+
+  .cockpit {
+    width: 60px;
+    height: 30px;
+  }
+
+  .cabinArea {
+    padding: 16px 8px 20px;
+  }
+
+  .cabinArea::before {
+    left: 12px;
+    right: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .seatCell {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 9px;
+  }
+
+  .seatNumber {
+    font-size: 9px;
+  }
+
+  .aisle {
+    width: 20px;
+    height: 32px;
+  }
+
+  .emptyCell {
+    width: 32px;
+    height: 32px;
+  }
+
+  .seatRowLabel {
+    width: 20px;
+    font-size: 9px;
+  }
+}

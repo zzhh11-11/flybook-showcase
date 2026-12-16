@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!--
+        Structured JSON logging with Logstash encoder.
+        - dev profile: human-readable console output with trace context
+        - non-dev profile: JSON file output with trace context
+
+        PII (Personally Identifiable Information) Masking V8.9:
+        ========================================================
+        The following data types are automatically masked:
+        - password, token, secret, apiKey, credential
+        - Chinese ID card numbers (18-digit and 15-digit)
+        - Chinese mobile phone numbers (11 digits)
+        - Email addresses
+        - Credit/debit card numbers (16-19 digits)
+        - Passport numbers (E/G + 7-8 digits)
+        - IP addresses (IPv4 and IPv6)
+        - Bank account numbers (16-19 digits)
+
+        Usage:
+        - For automatic masking, use %pii(%msg) in patterns
+        - Or rely on the MaskingJsonGeneratorDecorator for JSON logs
+    -->
+
+    <!-- ===== PII Masking Converter ===== -->
+    <conversionRule conversionWord="pii"
+                    converterClass="com.flight.config.log.PiiMaskingConverter"/>
+
+    <!-- ===== Shared property: trace context inclusion pattern ===== -->
+    <property name="TRACE_PATTERN" value="[%X{traceId:-},%X{spanId:-},%X{requestId:-}]"/>
+
+    <!--
+        ===== Masked Pattern for PII protection =====
+
+        NOTE (do not remove the empty "{}" after %pii(%msg)):
+        logback's PatternLayout parser does not treat a '%' that immediately
+        follows the closing ')' of a composite conversion word as the start of
+        a new conversion specifier - it emits it as a literal character. With
+        '%pii(%msg)%n%xEx' every log line therefore ended with the literal text
+        "%n%xEx" instead of a newline, collapsing the whole backend log stream
+        into a handful of enormous lines (which in turn broke time-filtered
+        log tailing, because the json-file driver stamps a record with the
+        time of its FIRST byte only).
+        Appending an empty option block "{}" terminates the composite word
+        cleanly, so the following %n / %xEx are parsed normally. Verified
+        against logback-classic 1.4.14: '%pii(%msg){}%n%xEx' emits real
+        newlines and still masks PII; the built-in '%highlight(...)%n' has the
+        same bug, which is why it is also followed by "{}" below.
+    -->
+    <property name="MASKED_MSG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level){} [%15.15thread] ${TRACE_PATTERN} %-40.40logger{39} : %pii(%msg){}%n%xEx"/>
+
+    <!-- ===== Dev Profile: Console (human-readable) with PII masking ===== -->
+    <springProfile name="dev">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <!-- Use masked pattern for PII protection (see MASKED_MSG_PATTERN note above about "{}") -->
+                <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level){} [%15.15thread] ${TRACE_PATTERN} %-40.40logger{39} : %pii(%msg){}%n%xEx</pattern>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+
+        <logger name="com.flight" level="DEBUG"/>
+    </springProfile>
+
+    <!-- ===== Non-Dev Profile: JSON File Output with PII masking ===== -->
+    <springProfile name="!dev">
+        <appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>logs/flight-booking.json</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+                <fileNamePattern>logs/flight-booking.%d{yyyy-MM-dd}.json.gz</fileNamePattern>
+                <maxHistory>30</maxHistory>
+                <totalSizeCap>5GB</totalSizeCap>
+            </rollingPolicy>
+
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"service":"flight-booking"}</customFields>
+                <includeMdcKeyName>traceId</includeMdcKeyName>
+                <includeMdcKeyName>spanId</includeMdcKeyName>
+                <includeMdcKeyName>requestId</includeMdcKeyName>
+                <fieldNames>
+                    <timestamp>timestamp</timestamp>
+                    <version>[ignore]</version>
+                    <message>message</message>
+                    <logger>logger</logger>
+                    <thread>thread</thread>
+                    <level>level</level>
+                    <levelValue>[ignore]</levelValue>
+                </fieldNames>
+
+                <!-- ================================================ -->
+                <!-- PII Masking Configuration V8.9                   -->
+                <!-- ================================================ -->
+                <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                    <defaultMask>***</defaultMask>
+
+                    <!-- === Credentials / Secrets === -->
+                    <!-- Key-value patterns (JSON and plain text) -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)("password"\s*:\s*)(".*?")</pattern>
+                            <replacement>$1"***"</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)("token"\s*:\s*)(".*?")</pattern>
+                            <replacement>$1"***"</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)("secret"\s*:\s*)(".*?")</pattern>
+                            <replacement>$1"***"</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)("apiKey|api_key"\s*:\s*)(".*?")</pattern>
+                            <replacement>$1"***"</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)("credential"\s*:\s*)(".*?")</pattern>
+                            <replacement>$1"***"</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)(password|token|secret|apiKey|credential|auth)\s*[:=]\s*([^\s,]+)</pattern>
+                            <replacement>$1=$2***</replacement>
+                        </valueMasker>
+
+                    <!-- === Chinese ID Card Numbers === -->
+                    <!-- 18-digit ID card -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>\b([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3})[\dXx]\b</pattern>
+                            <replacement>[ID_CARD_REDACTED]</replacement>
+                        </valueMasker>
+                    <!-- 15-digit ID card (older) -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>\b([1-9]\d{5}\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3})\b</pattern>
+                            <replacement>[ID_CARD_15_REDACTED]</replacement>
+                        </valueMasker>
+                    <!-- In JSON format -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>("idCard"\s*:\s*)("\d{15,18}")</pattern>
+                            <replacement>$1"[ID_CARD_REDACTED]"</replacement>
+                        </valueMasker>
+
+                    <!-- === Chinese Mobile Phone Numbers === -->
+                    <!-- 11-digit mobile: 1[3-9]xxxxxxxxx -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>\b(1[3-9]\d{9})\b</pattern>
+                            <replacement>[PHONE_REDACTED]</replacement>
+                        </valueMasker>
+                    <!-- In JSON format -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>("phone"\s*:\s*)("1\d{10}")</pattern>
+                            <replacement>$1"[PHONE_REDACTED]"</replacement>
+                        </valueMasker>
+
+                    <!-- === Email Addresses === -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b</pattern>
+                            <replacement>[EMAIL_REDACTED]</replacement>
+                        </valueMasker>
+                    <!-- In JSON format -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>("email"\s*:\s*)("[^"]+@[^"]+")</pattern>
+                            <replacement>$1"[EMAIL_REDACTED]"</replacement>
+                        </valueMasker>
+
+                    <!-- === Credit/Debit Card Numbers === -->
+                    <!-- 16-19 digit card numbers -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>\b(\d{16,19})\b</pattern>
+                            <replacement>[CARD_REDACTED]</replacement>
+                        </valueMasker>
+                    <!-- Cards with spaces/dashes -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>\b(\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{1,7})\b</pattern>
+                            <replacement>[CARD_REDACTED]</replacement>
+                        </valueMasker>
+
+                    <!-- === Passport Numbers === -->
+                    <!-- Chinese passport: E or G followed by 7-8 digits -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>\b([EG]\d{7,8})\b</pattern>
+                            <replacement>[PASSPORT_REDACTED]</replacement>
+                        </valueMasker>
+
+                    <!-- === IP Addresses === -->
+                    <!-- IPv4 -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})</pattern>
+                            <replacement>[IP_REDACTED]</replacement>
+                        </valueMasker>
+
+                    <!-- === Real Names (compact mask) === -->
+                    <!-- In JSON: mask all but first character -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>("realName"\s*:\s*")([^"])([^"]*)(")</pattern>
+                            <replacement>$1$2***$4</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>("name"\s*:\s*")([^"])([^"]*)(")</pattern>
+                            <replacement>$1$2***$4</replacement>
+                        </valueMasker>
+
+                    <!-- === Stack Trace Sanitization === -->
+                    <!-- Remove file paths with usernames -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(/home/|/Users/)([^/]+/)</pattern>
+                            <replacement>$1***/</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(C:\\Users\\)([^\\]+\\)</pattern>
+                            <replacement>$1***\</replacement>
+                        </valueMasker>
+                    <!-- Remove passwords from stack traces -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)(password|token|secret)\s*=\s*[^\s,]+</pattern>
+                            <replacement>$1=***</replacement>
+                        </valueMasker>
+
+                    <!-- === HTTP Headers === -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)(Authorization\s*:\s*)(Bearer\s+)?[^\s]+</pattern>
+                            <replacement>$1***</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)(X-API-Key\s*:\s*)[^\s]+</pattern>
+                            <replacement>$1***</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)(Cookie\s*:\s*)[^\s]+</pattern>
+                            <replacement>$1***</replacement>
+                        </valueMasker>
+
+                </jsonGeneratorDecorator>
+            </encoder>
+        </appender>
+
+        <!-- Also log to console for container environments -->
+        <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"service":"flight-booking"}</customFields>
+                <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                    <defaultMask>***</defaultMask>
+                    <!-- Apply same masking as JSON_FILE appender -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)("password"|"token"|"secret")\s*:\s*"[^"]+"</pattern>
+                            <replacement>$1:"***"</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)(password|token|secret)\s*[:=]\s*[^\s,]+</pattern>
+                            <replacement>$1=***</replacement>
+                        </valueMasker>
+                </jsonGeneratorDecorator>
+            </encoder>
+        </appender>
+
+        <root level="INFO">
+            <appender-ref ref="JSON_FILE"/>
+            <appender-ref ref="CONSOLE_JSON"/>
+        </root>
+
+        <logger name="com.flight" level="INFO"/>
+    </springProfile>
+
+    <!-- ===== Audit-specific logging (separate file with enhanced masking) ===== -->
+    <springProfile name="audit">
+        <appender name="AUDIT_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>logs/audit.json</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+                <fileNamePattern>logs/audit.%d{yyyy-MM-dd}.json.gz</fileNamePattern>
+                <maxHistory>90</maxHistory>
+                <totalSizeCap>10GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"service":"flight-booking","log_type":"audit"}</customFields>
+                <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                    <defaultMask>***</defaultMask>
+                    <!-- Mask all PII in audit logs -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)("userId"|"user_id"|"username"|"realName")\s*:\s*"[^"]+"</pattern>
+                            <replacement>$1:"***"</replacement>
+                        </valueMasker>
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>(?i)(phone|email|idCard|passport)\s*[:=]\s*[^\s,]+</pattern>
+                            <replacement>$1:***</replacement>
+                        </valueMasker>
+                    <!-- Mask @username mentions -->
+                    <valueMasker class="com.flight.config.log.RegexFieldValueMasker">
+                            <pattern>@\w+</pattern>
+                            <replacement>@***</replacement>
+                        </valueMasker>
+                </jsonGeneratorDecorator>
+            </encoder>
+        </appender>
+
+        <logger name="com.flight.config.AuditAspect" level="INFO" additivity="false">
+            <appender-ref ref="AUDIT_FILE"/>
+        </logger>
+    </springProfile>
+
+</configuration>

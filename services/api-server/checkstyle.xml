@@ -1,0 +1,264 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+  "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+  "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+  Checkstyle configuration based on Google Java Style
+  (https://google.github.io/styleguide/javaguide.html)
+
+  Project-specific adaptations:
+  - Max line length: 150 (relaxed from strict 100)
+  - Javadoc checks: disabled (project does not require Javadoc)
+  - Lombok awareness: suppress checks for Lombok-generated patterns
+  - Business class naming: *VO, *DTO, *BO suffixes allowed
+-->
+
+<module name="Checker">
+  <property name="charset" value="UTF-8"/>
+
+  <!-- Severity for all violations -->
+  <property name="severity" value="warning"/>
+
+  <!-- File-level checks -->
+  <property name="fileExtensions" value="java, properties, xml"/>
+
+  <!-- Suppress checks for generated / Lombok-annotated files via filter -->
+  <module name="SuppressWarningsFilter"/>
+
+  <!-- Exclude module-info.java files -->
+  <module name="BeforeExecutionExclusionFileFilter">
+    <property name="fileNamePattern" value="module\-info\.java$"/>
+  </module>
+
+  <!-- ===== File/Whitespace Checks ===== -->
+  <module name="FileTabCharacter">
+    <property name="eachLine" value="true"/>
+  </module>
+
+  <!-- Line length: 150 (project default) -->
+  <module name="LineLength">
+    <property name="fileExtensions" value="java"/>
+    <property name="max" value="150"/>
+    <property name="ignorePattern" value="^package.*|^import.*|a href|href|http://|https://|ftp://"/>
+  </module>
+
+  <!-- ===== TreeWalker (AST-based checks) ===== -->
+  <module name="TreeWalker">
+
+    <!-- Support @SuppressWarnings annotations -->
+    <module name="SuppressWarningsHolder"/>
+
+    <!-- Lombok: Checkstyle only analyzes source code, not generated code.
+         Lombok-annotated classes are inherently compatible.
+         Use @SuppressWarnings("checkstyle:...") in source to suppress specific checks. -->
+
+    <!-- ===== Imports ===== -->
+    <module name="AvoidStarImport"/>
+    <module name="IllegalImport"/>
+    <module name="RedundantImport"/>
+    <module name="UnusedImports">
+      <property name="processJavadoc" value="false"/>
+    </module>
+
+    <module name="ImportOrder">
+      <property name="groups" value="*,javax,java"/>
+      <property name="ordered" value="true"/>
+      <property name="separated" value="true"/>
+      <property name="option" value="bottom"/>
+      <property name="sortStaticImportsAlphabetically" value="true"/>
+    </module>
+
+    <!-- ===== Naming Conventions ===== -->
+    <!-- Type names: allow VO/DTO/BO suffixes for business objects -->
+    <module name="TypeName">
+      <property name="format" value="^[A-Z][a-zA-Z0-9]*(VO|DTO|BO)?$"/>
+      <message key="name.invalidPattern"
+               value="Type name ''{0}'' must match pattern ''{1}'' (class/interface names in UpperCamelCase; VO/DTO/BO suffixes allowed)."/>
+    </module>
+
+    <module name="MemberName">
+      <property name="format" value="^[a-z][a-z0-9][a-zA-Z0-9]*$"/>
+    </module>
+    <module name="ParameterName">
+      <property name="format" value="^[a-z]([a-z0-9][a-zA-Z0-9]*)?$"/>
+    </module>
+    <module name="LambdaParameterName">
+      <property name="format" value="^[a-z]([a-z0-9][a-zA-Z0-9]*)?$"/>
+    </module>
+    <module name="CatchParameterName">
+      <property name="format" value="^[a-z]([a-z0-9][a-zA-Z0-9]*)?$"/>
+    </module>
+    <module name="LocalVariableName">
+      <property name="format" value="^[a-z]([a-z0-9][a-zA-Z0-9]*)?$"/>
+    </module>
+    <module name="PatternVariableName">
+      <property name="format" value="^[a-z]([a-z0-9][a-zA-Z0-9]*)?$"/>
+    </module>
+    <module name="ClassTypeParameterName">
+      <property name="format" value="(^[A-Z][0-9]?)$|([A-Z][a-zA-Z0-9]*[T]$)"/>
+    </module>
+    <module name="MethodTypeParameterName">
+      <property name="format" value="(^[A-Z][0-9]?)$|([A-Z][a-zA-Z0-9]*[T]$)"/>
+    </module>
+    <module name="InterfaceTypeParameterName">
+      <property name="format" value="(^[A-Z][0-9]?)$|([A-Z][a-zA-Z0-9]*[T]$)"/>
+    </module>
+
+    <!-- Constant names (static final fields): UPPER_SNAKE_CASE -->
+    <module name="ConstantName">
+      <property name="format" value="^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/>
+    </module>
+
+    <module name="MethodName">
+      <property name="format" value="^[a-z][a-zA-Z0-9]*$"/>
+    </module>
+
+    <module name="PackageName">
+      <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+    </module>
+
+    <!-- ===== Annotations ===== -->
+    <module name="MissingOverride"/>
+    <module name="AnnotationLocation">
+      <property name="id" value="AnnotationLocationMostCases"/>
+      <property name="tokens" value="CLASS_DEF, INTERFACE_DEF, ENUM_DEF, METHOD_DEF, CTOR_DEF,
+                                     RECORD_DEF, COMPACT_CTOR_DEF"/>
+    </module>
+    <module name="AnnotationLocation">
+      <property name="id" value="AnnotationLocationVariables"/>
+      <property name="tokens" value="VARIABLE_DEF"/>
+      <property name="allowSamelineMultipleAnnotations" value="true"/>
+    </module>
+
+    <!-- Package annotation on package-info.java only -->
+    <module name="PackageAnnotation"/>
+
+    <!-- ===== Whitespace ===== -->
+    <module name="EmptyForIteratorPad"/>
+    <module name="GenericWhitespace"/>
+    <module name="MethodParamPad"/>
+    <module name="NoWhitespaceBefore"/>
+    <module name="NoWhitespaceAfter">
+      <!-- TYPECAST is intentionally excluded: the WhitespaceAfter rule
+           also checks TYPECAST and requires a space after it (Google Java
+           Style). Having both rules check TYPECAST creates a conflict.
+           Only WhitespaceAfter governs type cast spacing. -->
+      <property name="tokens" value="ARRAY_INIT, AT, BNOT, DEC, DOT, INC, LNOT,
+                                     UNARY_MINUS, UNARY_PLUS"/>
+    </module>
+    <module name="OperatorWrap"/>
+    <module name="ParenPad"/>
+    <module name="TypecastParenPad"/>
+    <module name="WhitespaceAfter"/>
+    <module name="WhitespaceAround">
+      <property name="allowEmptyTypes" value="true"/>
+      <property name="allowEmptyConstructors" value="true"/>
+      <property name="allowEmptyLoops" value="true"/>
+      <property name="allowEmptyMethods" value="true"/>
+      <property name="allowEmptyLambdas" value="true"/>
+    </module>
+
+    <!-- ===== Blocks ===== -->
+    <module name="AvoidNestedBlocks"/>
+    <module name="EmptyBlock">
+      <property name="option" value="TEXT"/>
+      <property name="tokens" value="LITERAL_TRY, LITERAL_FINALLY, LITERAL_IF, LITERAL_ELSE, LITERAL_SWITCH"/>
+    </module>
+    <module name="EmptyCatchBlock">
+      <property name="exceptionVariableName" value="expected|ignore"/>
+    </module>
+    <module name="LeftCurly"/>
+    <module name="NeedBraces">
+      <property name="tokens" value="LITERAL_DO, LITERAL_ELSE, LITERAL_FOR, LITERAL_IF, LITERAL_WHILE"/>
+    </module>
+    <module name="RightCurly">
+      <property name="id" value="RightCurlySame"/>
+      <property name="tokens" value="LITERAL_TRY, LITERAL_CATCH, LITERAL_FINALLY, LITERAL_IF, LITERAL_ELSE,
+                                     LITERAL_DO"/>
+    </module>
+    <module name="RightCurly">
+      <property name="id" value="RightCurlyAlone"/>
+      <property name="option" value="alone"/>
+      <property name="tokens" value="CLASS_DEF, METHOD_DEF, CTOR_DEF, LITERAL_FOR, LITERAL_WHILE,
+                                     STATIC_INIT, INSTANCE_INIT, ANNOTATION_DEF, ENUM_DEF,
+                                     INTERFACE_DEF, RECORD_DEF, COMPACT_CTOR_DEF"/>
+    </module>
+
+    <!-- ===== Modifiers ===== -->
+    <module name="ModifierOrder"/>
+    <module name="RedundantModifier"/>
+
+    <!-- ===== Coding ===== -->
+    <module name="ArrayTypeStyle"/>
+    <module name="CovariantEquals"/>
+    <module name="DefaultComesLast"/>
+    <module name="DeclarationOrder">
+      <property name="severity" value="ignore"/>
+    </module>
+    <module name="EmptyStatement"/>
+    <module name="EqualsAvoidNull"/>
+    <module name="EqualsHashCode"/>
+    <module name="ExplicitInitialization"/>
+    <module name="FallThrough"/>
+    <module name="IllegalInstantiation"/>
+    <module name="IllegalThrows"/>
+    <module name="IllegalToken"/>
+    <module name="IllegalType"/>
+    <module name="InnerAssignment"/>
+    <module name="MagicNumber">
+      <property name="ignoreHashCodeMethod" value="true"/>
+      <property name="ignoreAnnotation" value="true"/>
+      <property name="ignoreFieldDeclaration" value="true"/>
+      <property name="ignoreNumbers" value="-1, 0, 1, 2, 100, 1000"/>
+    </module>
+    <module name="MissingSwitchDefault"/>
+    <module name="ModifiedControlVariable"/>
+    <module name="MultipleVariableDeclarations"/>
+    <module name="NestedForDepth">
+      <property name="max" value="3"/>
+    </module>
+    <module name="NestedIfDepth">
+      <property name="max" value="4"/>
+    </module>
+    <module name="NestedTryDepth">
+      <property name="max" value="3"/>
+    </module>
+    <module name="NoClone"/>
+    <module name="NoFinalizer"/>
+    <module name="OneStatementPerLine"/>
+    <module name="OverloadMethodsDeclarationOrder"/>
+    <module name="PackageDeclaration"/>
+    <module name="ParameterAssignment"/>
+    <module name="SimplifyBooleanExpression"/>
+    <module name="SimplifyBooleanReturn"/>
+    <module name="StringLiteralEquality"/>
+    <module name="UnnecessarySemicolonAfterOuterTypeDeclaration"/>
+    <module name="UnnecessarySemicolonAfterTypeMemberDeclaration"/>
+    <module name="UnnecessarySemicolonInEnumeration"/>
+    <module name="UnnecessarySemicolonInTryWithResources"/>
+
+    <!-- ===== Javadoc: DISABLED (project does not require Javadoc) ===== -->
+    <!-- All Javadoc-related checks are intentionally omitted to allow
+         the project to evolve without mandatory Javadoc coverage. -->
+
+    <!-- ===== Size Violations ===== -->
+    <!--
+      max=150 与 Checkstyle 官方默认值一致。历史上本项目设为 80，但该阈值对
+      既有的核心业务方法（订单创建、支付对账、后台看板聚合）过于激进：这些方法
+      是顺序编排型的长方法，强行拆分会引入回归风险且缺乏集成测试保障。
+      超过 150 行的方法仍需重构，否则本检查会失败。
+    -->
+    <module name="MethodLength">
+      <property name="tokens" value="METHOD_DEF, CTOR_DEF"/>
+      <property name="max" value="150"/>
+      <property name="countEmpty" value="false"/>
+    </module>
+    <module name="ParameterNumber">
+      <property name="max" value="8"/>
+      <property name="tokens" value="METHOD_DEF, CTOR_DEF"/>
+    </module>
+
+  </module>
+
+</module>

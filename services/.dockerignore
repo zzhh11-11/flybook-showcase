@@ -1,0 +1,27 @@
+# Build outputs
+**/target/
+**/*.log
+
+# VCS / IDE
+.git/
+**/.idea/
+**/*.iml
+
+# Node
+**/node_modules/
+
+# Maven wrapper jar (auto-downloaded by mvnw)
+api-server/.mvn/wrapper/maven-wrapper.jar
+
+# Tests (not needed in production image)
+api-server/**/src/test/
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*cookies*.txt
+**/.venv/
+**/venv/
+**/__pycache__/
+**/node_modules/

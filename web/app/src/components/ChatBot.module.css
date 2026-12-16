@@ -1,0 +1,711 @@
+:root {
+  --ai-primary: #4F46E5;
+  --ai-primary-light: #6366F1;
+  --ai-primary-bg: #EEF2FF;
+  --ai-sky-start: #E0F2FE;
+  --ai-sky-mid: #F0F9FF;
+  --ai-white: #FFFFFF;
+  --ai-glass: rgba(255, 255, 255, 0.78);
+  --ai-glass-border: rgba(255, 255, 255, 0.45);
+  --ai-shadow: 0 8px 32px rgba(79, 70, 229, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --ai-shadow-hover: 0 12px 40px rgba(79, 70, 229, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --ai-radius-lg: 20px;
+  --ai-radius-xl: 24px;
+  --ai-radius-full: 9999px;
+}
+
+@keyframes aiPulseRing {
+  0% { transform: scale(1); opacity: 0.6; }
+  70% { transform: scale(1.25); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blink {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Floating action button (closed state) */
+.fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D97706 0%, #F59E0B 45%, #FBBF24 100%);
+  border: none;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45), 0 2px 8px rgba(0, 0, 0, 0.1);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  z-index: 1000;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 8px 28px rgba(245, 158, 11, 0.55), 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.fab::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.5), rgba(251, 191, 36, 0.18));
+  z-index: -1;
+  animation: aiPulseRing 2s ease-out infinite;
+}
+
+/* Minimized capsule */
+.minimizedCapsule {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: var(--ai-radius-full);
+  background: linear-gradient(135deg, #D97706 0%, #F59E0B 45%, #FBBF24 100%);
+  border: none;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45), 0 2px 8px rgba(0, 0, 0, 0.1);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 1000;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.minimizedCapsule:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 28px rgba(245, 158, 11, 0.55), 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.unreadDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #EF4444;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+  animation: blink 1.2s step-end infinite;
+}
+
+/* Chat window */
+.container {
+  position: fixed;
+  bottom: 90px;
+  right: 24px;
+  width: 400px;
+  max-width: calc(100vw - 48px);
+  height: 600px;
+  max-height: calc(100vh - 120px);
+  background: var(--fb-page);
+  border: 1px solid var(--fb-line);
+  border-radius: 18px;
+  box-shadow: 0 14px 46px rgba(12, 40, 60, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 999;
+}
+
+/* Header */
+.header {
+  padding: 12px 16px;
+  background: #005e69;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.headerTitle {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headerControls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.headerBtn {
+  color: rgba(255, 255, 255, 0.9) !important;
+  min-width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerBtn:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Messages area */
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: transparent;
+  overscroll-behavior: contain;
+}
+.messages > * { flex-shrink:0; }
+
+.message {
+  display: flex;
+  /* 头像与气泡顶部对齐（舒服的位置：头像随第一行文字），
+     不再让头像沉到气泡底部 */
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+  animation: fadeInUp 0.3s ease-out;
+}
+
+.user {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.assistant {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.avatar {
+  flex-shrink: 0;
+  /* 头像视觉中心对准气泡第一行文字 */
+  margin-top: 8px;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.userBubble {
+  background: #007583;
+  color: white;
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: none;
+}
+
+.assistantBubble {
+  background: rgba(255, 255, 255, 0.82);
+  color: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-radius: 18px 18px 18px 4px;
+}
+
+.cursor {
+  display: inline-block;
+  margin-left: 1px;
+  animation: blink 1s step-end infinite;
+}
+
+.timestamp {
+  width: 100%;
+  flex-basis: 100%;
+  font-size: 11px;
+  color: #64748B;
+  line-height: 1.2;
+  padding-top: 2px;
+}
+
+.message.assistant .timestamp {
+  text-align: left;
+  padding-left: 40px;
+}
+
+.message.user .timestamp {
+  text-align: right;
+  padding-left: 40px;
+}
+
+
+/* Quick question categories */
+.quickCategories {
+  padding: 12px 16px;
+  background: transparent;
+  flex-shrink: 0;
+  max-height: 38%;
+  overflow-y: auto;
+}
+
+.quickCategoriesHeader {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.quickCategory {
+  margin-bottom: 10px;
+}
+
+.quickCategory:last-child {
+  margin-bottom: 0;
+}
+
+.quickCategoryTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.quickCategoryIcon {
+  color: #D97706;
+  display: inline-flex;
+}
+
+.quickChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 36px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 9999px;
+  color: #B45309;
+  font-size: 13px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  backdrop-filter: blur(8px);
+}
+
+.quickChip:hover {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.5);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+}
+
+.quickChip:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Input area */
+.input {
+  padding: 12px 16px 16px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--fb-line);
+  flex-shrink:0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.input :global(.ant-input-affix-wrapper) {
+  border-radius: 14px;
+  padding: 5px 6px 5px 12px;
+  border: 1px solid var(--fb-line);
+}
+
+.input :global(.ant-input-affix-wrapper):focus-within {
+  border-color: var(--fb-tide);
+  box-shadow: 0 0 0 3px #00758320;
+}
+
+.input :global(.ant-input-suffix) {
+  margin-left: 8px;
+}
+
+.input .sendButton:disabled { background:var(--fb-page); color:var(--fb-muted); }
+
+.input :global(.ant-btn) {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Session history popover */
+.historyPopover :global(.ant-popover-inner) {
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.historyList {
+  min-width: 220px;
+  max-width: 280px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.historyEmpty {
+  padding: 16px;
+  text-align: center;
+  color: #64748B;
+  font-size: 13px;
+}
+
+.historyItem {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  padding: 10px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.2s ease;
+}
+
+.historyItem:last-child {
+  border-bottom: none;
+}
+
+.historyItem:hover {
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.historyPreview {
+  font-size: 13px;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historyTime {
+  font-size: 11px;
+  color: #64748B;
+}
+
+/* Message item (list-style reset for AIServicePage List.Item) */
+.messageItem {
+  list-style: none;
+  margin-bottom: 12px;
+  padding: 0;
+  border: none !important;
+}
+
+/* Message content wrapper */
+.messageContent {
+  display: flex;
+  flex-direction: column;
+  /* 占满整行（仍受 max-width 约束），否则作为行向 flex 项会塌缩到内容最小宽度，
+     使短消息气泡被 max-width:80% 挤压成竖条 */
+  width: 100%;
+  /* 浮动小窗里 75% 刚好；整页客服页消息区更宽，用变量放宽以容纳表格 */
+  max-width: var(--chat-message-max-width, 75%);
+}
+
+/* 列方向下让气泡按角色对齐：用户靠右、客服靠左 */
+.message.user .messageContent {
+  align-items: flex-end;
+}
+
+.message.assistant .messageContent {
+  align-items: flex-start;
+}
+
+/* Message footer (timestamp + actions) */
+.messageFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  gap: 8px;
+}
+
+.message.assistant .messageFooter {
+  justify-content: flex-start;
+}
+
+.message.user .messageFooter {
+  justify-content: flex-end;
+}
+
+/* Expanded (fullscreen) mode */
+.expanded {
+  height: 70vh;
+}
+
+/* Action button (tool_calls result) */
+.actionButton {
+  margin-top: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+  color: #fff;
+  border: none;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.actionButton:hover {
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+  transform: translateY(-1px);
+}
+
+.actionButtonFallback {
+  background: rgba(245, 158, 11, 0.1);
+  color: #D97706;
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  box-shadow: none;
+}
+
+.actionButtonFallback:hover {
+  background: rgba(245, 158, 11, 0.18);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.12);
+}
+
+/* Actions container */
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* ── Mobile: keep the FAB / capsule clear of the bottom tab bar ──
+   BottomNav (components/BottomNav.module.css) is `position: fixed; bottom: 0`
+   and only rendered on screens <= 768px, where it occupies ~60px + 1px border
+   plus the safe-area inset. The default `bottom: 24px` puts the 56px FAB right
+   on top of the last tab ("我的"), and because the FAB has z-index 1000 vs the
+   nav's 99 the tab becomes untappable — a real tap on the tab centre opened the
+   AI chat panel instead of navigating. Reserve the nav height so the FAB floats
+   just above it. */
+@media (max-width: 768px) {
+  .fab,
+  .minimizedCapsule {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    width: calc(100vw - 20px);
+    max-width:none;
+    right: 10px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    height: min(650px, calc(100dvh - 144px - env(safe-area-inset-bottom, 0px)));
+  }
+
+  .fab,
+  .minimizedCapsule {
+    right: 16px;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .minimizedCapsule {
+    height: 44px;
+    padding: 0 14px;
+  }
+
+  .header {
+    padding: 7px 10px;
+  }
+  .headerLeft { gap:6px; }
+  .headerControls { gap:0; }
+  .headerLeft :global(.ant-avatar) { flex-shrink:0; }
+
+  .headerBtn {
+    min-width: 34px;
+    width: clamp(34px, 10vw, 44px);
+    height: 44px;
+  }
+
+  .messages {
+    padding: 10px 12px;
+  }
+
+  .bubble {
+    font-size: 15px;
+    padding: 12px 14px;
+  }
+
+  .quickCategories {
+    padding: 10px 12px;
+  }
+
+  .quickChip {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .input {
+    padding: 10px 12px 14px;
+  }
+
+  .input :global(.ant-input) {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+
+  .input :global(.ant-btn) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ===== MarkdownContent 表格与文本样式 ===== */
+.markdownContent {
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.markdownContent p {
+  margin: 4px 0;
+}
+
+.markdownContent ul,
+.markdownContent ol {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.markdownContent li {
+  margin: 2px 0;
+}
+
+.markdownContent table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.markdownContent th,
+.markdownContent td {
+  border: 1px solid #e8e8e8;
+  padding: 6px 10px;
+  text-align: left;
+  /* 表格多是航班号/时刻/价格这类短字段，换行会把 "NS3876" 拆成两行，
+     宁可横向滚动也不要断词 */
+  white-space: nowrap;
+}
+
+.markdownContent th {
+  background: #f5f5f5;
+  font-weight: 600;
+}
+
+.markdownContent code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.markdownContent pre {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 8px 10px;
+  border-radius: 4px;
+  overflow-x: auto;
+  margin: 6px 0;
+}
+
+.markdownContent pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.markdownContent blockquote {
+  border-left: 3px solid #d9d9d9;
+  padding-left: 10px;
+  margin: 6px 0;
+  color: #6b7280;
+}
+
+.markdownContent a {
+  color: #1677ff;
+}
+
+.markdownContent h1,
+.markdownContent h2,
+.markdownContent h3,
+.markdownContent h4 {
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+
+.markdownContent h1 { font-size: 18px; }
+.markdownContent h2 { font-size: 16px; }
+.markdownContent h3 { font-size: 15px; }
+.markdownContent h4 { font-size: 14px; }
+
+.markdownContent hr {
+  border: none;
+  border-top: 1px solid #e8e8e8;
+  margin: 8px 0;
+}
+
+.fab,.fab:hover {width:52px;height:52px;background:#007583!important;box-shadow:0 5px 18px #123d5233!important;outline-offset:3px;animation:none!important;border:2px solid white;color:white}
+.fab::before,.fab::after{display:none}

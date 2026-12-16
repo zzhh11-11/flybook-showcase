@@ -1,0 +1,158 @@
+.wrap {
+  margin-bottom: 16px;
+}
+
+.statCard {
+  border-radius: 12px;
+  border: 1px solid #E8ECF1;
+  transition: all 0.2s ease;
+}
+
+.statCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.statCardBlue {
+  background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+}
+.statCardRed {
+  background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+}
+.statCardGreen {
+  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+}
+.statCardOrange {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+}
+
+.barChart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 140px;
+  padding: 8px 0 0;
+  gap: 8px;
+}
+
+.barCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.barVal {
+  font-size: 11px;
+  color: #4F46E5;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.bar {
+  width: 100%;
+  max-width: 32px;
+  background: linear-gradient(180deg, #818CF8 0%, #4F46E5 100%);
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: height 0.4s ease;
+}
+
+.barLabel {
+  font-size: 11px;
+  color: #64748B;
+  margin-top: 4px;
+}
+
+.routeList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.routeItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed #F1F5F9;
+  font-size: 13px;
+}
+
+.routeItem:last-child {
+  border-bottom: none;
+}
+
+.routeText {
+  flex: 1;
+  color: #1E293B;
+}
+
+.routeCount {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.upcomingList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upcomingItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: linear-gradient(90deg, #F8FAFC 0%, #FFFFFF 100%);
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+}
+
+.upcomingDate {
+  text-align: center;
+  min-width: 48px;
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
+  color: white;
+  border-radius: 8px;
+  padding: 6px 4px;
+}
+
+.upcomingDay {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.upcomingMonth {
+  font-size: 10px;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+
+.upcomingInfo {
+  flex: 1;
+}
+
+.upcomingRoute {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1E293B;
+  margin-bottom: 2px;
+}
+
+.upcomingMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748B;
+}
+
+.upcomingPrice {
+  font-size: 14px;
+  font-weight: 600;
+  color: #EF4444;
+  white-space: nowrap;
+}

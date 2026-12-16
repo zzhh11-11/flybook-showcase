@@ -1,0 +1,27 @@
+-- ============================================================================
+-- F-10 修复：扩宽 users.role 列
+-- ============================================================================
+-- 缺陷：
+--   POST /api/auth/setup-admin（dev-only）恒返回 HTTP 500「数据库操作异常」。
+--   真实根因：users.role 原为 varchar(10)，而代码需要写入的角色常量为
+--     UserService.ROLE_SUPER_ADMIN = 'SUPER_ADMIN'  -> 11 字符
+--   超出列宽导致 MysqlDataTruncation:
+--     "Data truncation: Data too long for column 'role' at row 1"
+--   进而抛 DataIntegrityViolationException。
+--
+-- 影响：
+--   1) 管理员账号无法初始化（setup-admin 恒 500）；
+--   2) UserService.ensureSuperAdminExists() 的「将最早的 ADMIN 提升为 SUPER_ADMIN」
+--      升级路径同样失败 —— 该路径的设计意图是：否则升级后没有任何账号能调整角色；
+--   3) 系统中 SUPER_ADMIN 数量恒为 0，所有 SUPER_ADMIN 专属功能不可达；
+--   4) 失败表现静默：接口只回「数据库操作异常」，不暴露列宽问题。
+--
+-- 修复：将 role 扩到 varchar(32)，为后续角色枚举（如 SUPER_ADMIN 11 字符及更长取值）
+--   留出充足余量。仅改列宽，保留原有可空性与默认值语义（NULL / DEFAULT 'USER'），
+--   以确保本次为单变量改动。
+--
+-- 兼容性：扩宽 varchar 在 MySQL 8 上为原地/短暂元数据操作，对既有数据无破坏，
+--   且可重复执行（幂等）。
+-- ============================================================================
+
+ALTER TABLE users MODIFY COLUMN role VARCHAR(32) NULL DEFAULT 'USER';

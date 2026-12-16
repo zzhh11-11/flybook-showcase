@@ -1,0 +1,241 @@
+.timeline {
+  background: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E2E8F0;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.timeline:hover {
+  border-color: #A5B4FC;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+  transform: translateY(-2px);
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #E2E8F0;
+}
+
+.transitBadge {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.transitCity {
+  font-size: 13px;
+  color: #92400E;
+  background: #FEF3C7;
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+
+/* ── Timeline Row ── */
+.timelineRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 8px 0;
+}
+
+.segmentBlock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.segmentTime {
+  margin-bottom: 6px;
+}
+
+.timeText {
+  font-size: 16px;
+  color: #0F172A;
+}
+
+.segmentLine {
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  margin: 8px 0;
+  opacity: 0.8;
+}
+
+.segmentInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.segmentCity {
+  font-size: 14px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.segmentDuration {
+  font-size: 12px;
+  color: #64748B;
+}
+
+/* ── Arrow Connector ── */
+.arrowConnector {
+  display: flex;
+  align-items: center;
+  padding-top: 4px;
+  flex-shrink: 0;
+}
+
+.arrowIcon {
+  color: #CBD5E1;
+  font-size: 14px;
+}
+
+/* ── Layover Block ── */
+.layoverBlock {
+  flex: 0 0 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.layoverCircle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8FAFC;
+  margin-bottom: 8px;
+}
+
+.layoverLine {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0.6;
+  margin-bottom: 6px;
+}
+
+.layoverInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.layoverLabel {
+  font-size: 11px;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.layoverDuration {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.layoverAirport {
+  font-size: 11px;
+  color: #64748B;
+}
+
+/* ── Footer ── */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 14px;
+  border-top: 1px solid #F1F5F9;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footerStat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.footerIcon {
+  color: #64748B;
+  font-size: 13px;
+}
+
+.footerLabel {
+  font-size: 12px;
+  color: #64748B;
+}
+
+.footerValue {
+  font-size: 13px;
+  color: #0F172A;
+}
+
+.priceValue {
+  color: #EF4444;
+  font-size: 14px;
+}
+
+.directPriceRef {
+  font-size: 11px;
+}
+
+.footerRight {
+  flex-shrink: 0;
+}
+
+.luggageTag {
+  font-size: 12px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .timeline {
+    padding: 16px;
+  }
+
+  .timelineRow {
+    flex-wrap: wrap;
+  }
+
+  .layoverBlock {
+    flex: 0 0 64px;
+  }
+
+  .segmentCity {
+    font-size: 12px;
+  }
+
+  .timeText {
+    font-size: 14px;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

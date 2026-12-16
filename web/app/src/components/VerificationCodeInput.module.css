@@ -1,0 +1,37 @@
+/* ═══ 验证码输入组合控件 ═══
+   目的：让 Form.Item 注入的 id / aria-* 落到真实 <input> 上，
+   而不是 <Space.Compact> 的 div（否则触发 aria-allowed-attr 违规）。
+   视觉上保持「输入框 + 按钮」拼接的紧凑样式。 */
+
+.row {
+  display: flex;
+  width: 100%;
+}
+
+/* 输入框：贴左，右侧直角 */
+.row > *:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+
+/* 发送按钮：贴右，左侧直角 */
+.row > *:last-child {
+  flex: 0 0 auto;
+  min-width: 110px;
+  border-start-start-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+}
+
+.icon {
+  color: #64748b;
+  font-size: 16px;
+}
+
+@media (max-width: 420px) {
+  .row > *:last-child {
+    min-width: 92px;
+    font-size: 12px;
+  }
+}

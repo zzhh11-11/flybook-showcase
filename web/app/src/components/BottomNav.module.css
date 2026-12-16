@@ -1,0 +1,150 @@
+/* ══════════════════════════════════════════
+   BottomNav - Mobile Bottom Navigation
+   Visible only on screens <= 768px
+   ══════════════════════════════════════════ */
+
+.bottomNav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.navInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  max-width: 480px;
+  margin: 0 auto;
+  height: 60px;
+  padding: 0 8px;
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  color: #64748B;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  border-radius: 12px;
+}
+
+.navItem:focus-visible {
+  outline: 2px solid #007583;
+  outline-offset: 2px;
+}
+
+.navItem:active {
+  transform: scale(0.92);
+}
+
+.navIcon {
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.navLabel {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+/* Active state */
+.navItemActive {
+  color: #007583;
+}
+
+.navItemActive .navIcon {
+  transform: scale(1.1);
+}
+
+.navItemActive .navLabel {
+  font-weight: 600;
+}
+
+/* Active indicator dot */
+.activeIndicator {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #007583, #078797);
+}
+
+/* ── Dark mode ── */
+:global([data-theme="dark"]) .bottomNav {
+  background: rgba(15, 23, 42, 0.95);
+  border-top-color: rgba(51, 65, 85, 0.6);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.2);
+}
+
+:global([data-theme="dark"]) .navItem {
+  color: #64748B;
+}
+
+:global([data-theme="dark"]) .navItemActive {
+  color: #60A5FA;
+}
+
+/* ── Media queries ── */
+@media (max-width: 768px) {
+  .bottomNav {
+    display: block;
+  }
+}
+
+@media (min-width: 769px) {
+  .bottomNav {
+    display: none;
+  }
+}
+
+/* Compact layout for very small screens so 5 tabs fit on 375px */
+@media (max-width: 375px) {
+  .navInner {
+    padding: 0 4px;
+  }
+
+  .navItem {
+    padding: 4px 2px;
+    font-size: 9px;
+  }
+
+  .navLabel {
+    font-size: 9px;
+  }
+}

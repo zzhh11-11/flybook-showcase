@@ -1,0 +1,50 @@
+.flightHeaderRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.flightHeaderCard {
+  position: relative;
+  background: linear-gradient(135deg, #F8FAFC 0%, #E0E7FF 100%);
+  border: 1px solid #C7D2FE;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.removeBtn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #64748B;
+}
+
+.removeBtn:hover {
+  color: #EF4444;
+}
+
+.colHeader {
+  padding: 4px 0;
+  text-align: center;
+}
+
+.bestCell {
+  position: relative;
+  background: linear-gradient(90deg, transparent 0%, #ECFDF5 50%, transparent 100%);
+  font-weight: 600;
+}
+
+.bestIcon {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #10B981;
+  font-size: 14px;
+}
+
+.normalIcon {
+  color: #CBD5E1;
+  font-size: 12px;
+  margin-left: 4px;
+}

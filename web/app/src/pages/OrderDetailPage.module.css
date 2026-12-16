@@ -1,0 +1,264 @@
+/* ═══ 登机牌 —— 订单详情页航班信息卡 ═══
+   设计意图：延续首页"夜航·航空图"语言——左侧白色主区承载
+   航线/时刻/座位，右侧深夜空存根带琥珀 mono 订单号与 CSS 条码，
+   中间以 dashed 穿孔线 + 半圆缺口营造撕票感。纯 CSS 实现，
+   不引入图片或外部资源。 */
+
+.ticket {
+  position: relative;
+  display: flex;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+
+.ticketMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 20px 24px;
+}
+
+.ticketHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ticketFlightNo {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-text, #0f172a);
+}
+
+.ticketAirline {
+  font-size: 13px;
+  color: var(--color-text-secondary, #64748b);
+}
+
+/* ── 航线行：城市 + mono 三字码 + dashed 航线弧（与首页航线卡同语言） ── */
+.routeRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.routeBlock {
+  min-width: 0;
+}
+
+.routeBlockEnd {
+  text-align: right;
+}
+
+.routeCity {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-text, #0f172a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routeCode {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--color-text-secondary, #64748b);
+  margin-top: 2px;
+}
+
+.routeArc {
+  flex: none;
+  display: inline-flex;
+  color: var(--color-primary, #4f46e5);
+  line-height: 0;
+}
+
+/* ── 信息网格：时刻 / 座位 / 舱位 ── */
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+
+.infoLabel {
+  font-size: 12px;
+  color: var(--color-text-secondary, #64748b);
+  margin-bottom: 2px;
+}
+
+.infoValue {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text, #0f172a);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 存根：深夜空底 + 穿孔线 ── */
+.ticketStub {
+  position: relative;
+  flex: none;
+  width: 208px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(170deg, #0b2140 0%, #10304f 100%);
+  border-left: 2px dashed rgba(148, 163, 184, 0.45);
+}
+
+/* 撕票缺口：半圆以页面底色"咬"进票面，overflow hidden 裁掉外半 */
+.ticketStub::before,
+.ticketStub::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-bg, #f1f5f9);
+}
+
+.ticketStub::before {
+  top: -10px;
+}
+
+.ticketStub::after {
+  bottom: -10px;
+}
+
+.stubLabel {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.stubOrderNo {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #fbbf24;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+/* CSS 条码：纯装饰，随机节奏的黑白竖线 */
+.stubBarcode {
+  height: 40px;
+  border-radius: 2px;
+  opacity: 0.85;
+  background: repeating-linear-gradient(
+    90deg,
+    #e2e8f0 0 2px,
+    transparent 2px 5px,
+    #e2e8f0 5px 6px,
+    transparent 6px 10px,
+    #e2e8f0 10px 13px,
+    transparent 13px 15px,
+    #e2e8f0 15px 16px,
+    transparent 16px 21px
+  );
+}
+
+/* ── 响应式：窄屏时存根移到底部，穿孔线转横向 ── */
+@media (max-width: 640px) {
+  .ticket {
+    flex-direction: column;
+  }
+
+  .ticketStub {
+    width: 100%;
+    border-left: none;
+    border-top: 2px dashed rgba(148, 163, 184, 0.45);
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .ticketStub::before {
+    left: -11px;
+    top: -10px;
+  }
+
+  .ticketStub::after {
+    left: auto;
+    right: -11px;
+    top: -10px;
+    bottom: auto;
+  }
+
+  .stubBarcode {
+    flex: none;
+    width: 84px;
+    height: 28px;
+  }
+
+  .routeCity {
+    font-size: 20px;
+  }
+}
+
+/* ── 尊重减弱动效偏好（本组件为静态样式，预留钩子） ── */
+@media (prefers-reduced-motion: reduce) {
+  .ticket,
+  .ticketStub {
+    transition: none !important;
+  }
+}
+
+/* ═══ 无障碍对比度修复（WCAG AA ≥4.5:1）═══
+   与 /search 页整改使用同一套色值（项目先例）。
+   AntD 默认绿/橙/红/蓝/金标签与 danger 按钮文字对白底对比不足。 */
+
+/* 登机牌头部的状态标签（已支付/PENDING/CANCELLED/REFUNDED/REFUND_PENDING） */
+.ticketHead :global(.ant-tag-green) {
+  color: #237804;
+  background: #f6ffed;
+  border-color: #b7eb8f;
+}
+.ticketHead :global(.ant-tag-orange) {
+  color: #ad4e00;
+  background: #fff7e6;
+  border-color: #ffd591;
+}
+.ticketHead :global(.ant-tag-red) {
+  color: #a8071a;
+  background: #fff1f0;
+  border-color: #ffa39e;
+}
+.ticketHead :global(.ant-tag-blue) {
+  color: #0958d9;
+  background: #e6f4ff;
+  border-color: #91caff;
+}
+.ticketHead :global(.ant-tag-gold) {
+  color: #ad6800;
+  background: #fffbe6;
+  border-color: #ffe58f;
+}
+
+/* 顶部操作区的危险按钮（退票/取消订单）：默认 #ff4d4f 对白底仅 3.26:1 */
+.pageActions :global(.ant-btn-dangerous):not(.ant-btn-primary) {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+.pageActions :global(.ant-btn-dangerous):not(.ant-btn-primary):hover {
+  color: #b91c1c;
+  border-color: #b91c1c;
+}

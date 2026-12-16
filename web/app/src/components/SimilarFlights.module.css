@@ -1,0 +1,135 @@
+.card {
+  border-radius: 16px !important;
+  border: 1px solid #E2E8F0 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  margin-top: 24px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.tag {
+  font-size: 11px !important;
+  border-radius: 4px !important;
+  margin: 0 !important;
+}
+
+.flightItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #F1F5F9;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  background: #FFFFFF;
+  position: relative;
+}
+
+.flightItem:hover {
+  border-color: #C7D2FE;
+  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.1);
+  transform: translateY(-2px);
+}
+
+.flightItem:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 2px;
+}
+
+.left {
+  min-width: 72px;
+}
+
+.flightNo {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+.airline {
+  font-size: 11px;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72px;
+}
+
+.middle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+}
+
+.routeLine {
+  flex: 1;
+  height: 1px;
+  background: #E2E8F0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+}
+
+.right {
+  text-align: right;
+  min-width: 60px;
+}
+
+.price {
+  font-size: 16px;
+  font-weight: 700;
+  /* WCAG AA：#EF4444 在白底仅 3.76:1 */
+  color: #B91C1C;
+  font-variant-numeric: tabular-nums;
+}
+
+.duration {
+  font-size: 11px;
+  color: #64748B;
+}
+
+.cta {
+  flex-shrink: 0;
+  border-radius: 8px !important;
+}
+
+@media (max-width: 640px) {
+  .flightItem {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .left {
+    min-width: 60px;
+  }
+
+  .airline {
+    max-width: 60px;
+  }
+
+  .middle {
+    gap: 4px;
+  }
+
+  .routeLine {
+    min-width: 16px;
+  }
+}

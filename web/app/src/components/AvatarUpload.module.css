@@ -1,0 +1,83 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.avatarWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.avatar {
+  cursor: pointer;
+  border: 2px solid #F0F0F0;
+  transition: border-color 0.2s;
+}
+
+.avatar:hover {
+  border-color: #4F46E5;
+}
+
+.editBtn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  transform: translate(25%, 25%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.progressOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hint {
+  font-size: 13px;
+  color: #6B7280;
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 12px;
+  width: 100%;
+  border: 1.5px dashed #D1D5DB;
+  border-radius: 8px;
+  color: #6B7280;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+
+.dropZone:hover {
+  border-color: #4F46E5;
+  background: #F5F3FF;
+}
+
+.dropZoneActive {
+  border-color: #4F46E5;
+  background: #EEF2FF;
+  color: #4F46E5;
+}
+
+.dropHint {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.retryRow {
+  margin-top: 4px;
+}

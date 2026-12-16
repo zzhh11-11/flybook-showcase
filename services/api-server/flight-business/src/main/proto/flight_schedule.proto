@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+package flight;
+
+// ---------------------------------------------------------------------------
+// Flight Schedule gRPC Service
+//
+// Provides high-performance RPC endpoints for the flight scheduling system:
+//   - Schedule retrieval (daily / date-range queries)
+//   - Schedule optimisation (ILP / GA / RL strategies)
+//   - Demand prediction per route
+//
+// Intended consumers: Java API server, Python AI server, and any future
+// microservices requiring low-latency binary communication.
+// ---------------------------------------------------------------------------
+
+service FlightScheduleService {
+
+  // Fetch flight instances for a date range and optional route filter.
+  // Typical use: populate the booking UI / mobile app with available flights.
+  rpc GetSchedule(ScheduleRequest) returns (ScheduleResponse);
+
+  // Run the capacity optimizer and return a structured plan summary.
+  // Supports multiple solver strategies (ILP, GA, RL).
+  rpc OptimizeSchedule(OptimizeRequest) returns (OptimizeResponse);
+
+  // Predict passenger demand for a single route over a date range.
+  // Uses the ML demand-forecasting pipeline (Prophet / MLP).
+  rpc PredictDemand(DemandRequest) returns (DemandResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+
+// --- GetSchedule ---
+
+message ScheduleRequest {
+  // Start of the schedule window (YYYY-MM-DD).
+  string start_date = 1;
+
+  // End of the schedule window (YYYY-MM-DD, inclusive).
+  string end_date = 2;
+
+  // Optional filter: specific route keys (e.g. "PEK-CAN").
+  // Empty list = return all routes.
+  repeated string routes = 3;
+}
+
+message ScheduleResponse {
+  // List of flight instances in the requested window.
+  repeated FlightInstance flights = 1;
+
+  // Total number of flights returned.
+  int32 total_count = 2;
+}
+
+message FlightInstance {
+  // Airline code + numeric identifier (e.g. "CA100101").
+  string flight_no = 1;
+
+  // Departure airport IATA code (3 letters).
+  string dep_airport = 2;
+
+  // Arrival airport IATA code (3 letters).
+  string arr_airport = 3;
+
+  // Scheduled departure time (HH:MM).
+  string dep_time = 4;
+
+  // Scheduled arrival time (HH:MM).
+  string arr_time = 5;
+
+  // Seat capacity (economy).
+  int32 capacity = 6;
+
+  // Ticket price in CNY.
+  double price = 7;
+}
+
+// --- OptimizeSchedule ---
+
+message OptimizeRequest {
+  // Start of the optimization window (YYYY-MM-DD).
+  string start_date = 1;
+
+  // End of the optimization window (YYYY-MM-DD, inclusive).
+  string end_date = 2;
+
+  // Total fleet hours available (e.g. 500 for 50 aircraft x 10 h/day).
+  // Pass 0 to use the service-side default.
+  int32 fleet_hours = 3;
+
+  // Solver strategy:
+  //   "ilp"    — Integer Linear Programming (PuLP CBC, <1000 vars)
+  //   "ga"     — Genetic Algorithm (>1000 vars)
+  //   "rl"     — Reinforcement Learning (DQN, dynamic day-by-day)
+  //   "auto"   — Auto-select based on problem size (default)
+  string strategy = 4;
+}
+
+message OptimizeResponse {
+  // Total number of flights in the optimized schedule.
+  int32 total_flights = 1;
+
+  // Projected total revenue (CNY).
+  double total_revenue = 2;
+
+  // Revenue minus operating cost (CNY).
+  double profit = 3;
+
+  // Average load factor across all flights (0.0 – 1.0).
+  double load_factor = 4;
+
+  // Which solver was actually used (e.g. "ilp (pulp cbc)", "genetic algorithm").
+  string solver_used = 5;
+}
+
+// --- PredictDemand ---
+
+message DemandRequest {
+  // Route key (e.g. "PEK-CAN").
+  string route = 1;
+
+  // Start of prediction window (YYYY-MM-DD).
+  string start_date = 2;
+
+  // End of prediction window (YYYY-MM-DD, inclusive).
+  string end_date = 3;
+}
+
+message DemandResponse {
+  // The route key (echoed from the request).
+  string route = 1;
+
+  // Daily demand predictions.
+  repeated DemandPoint predictions = 2;
+}
+
+message DemandPoint {
+  // Date of the prediction (YYYY-MM-DD).
+  string date = 1;
+
+  // Point forecast (passengers).
+  double demand = 2;
+
+  // Lower bound of the 80 % prediction interval.
+  double lower_bound = 3;
+
+  // Upper bound of the 80 % prediction interval.
+  double upper_bound = 4;
+}

@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!--
+        Inherits shared dependency versions (Spring Cloud, jjwt, resilience4j,
+        micrometer-tracing, logstash-logback-encoder) from the flight-services
+        parent POM. api-server-specific versions (mybatis-plus, springdoc,
+        state machine, AWS SDK, gRPC, etc.) remain in this pom.
+
+        SECURITY: Spring Boot pinned to 3.2.6 (CVE-2024-38807).
+    -->
+    <parent>
+        <groupId>com.flight</groupId>
+        <artifactId>flight-services</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+    <groupId>com.flight</groupId>
+    <artifactId>flight-booking</artifactId>
+    <packaging>pom</packaging>
+    <name>flight-booking</name>
+    <description>Flight Booking System - Spring Boot Backend (Multi-Module)</description>
+
+    <modules>
+        <module>flight-common</module>
+        <module>flight-security</module>
+        <module>flight-payment</module>
+        <module>flight-infra</module>
+        <module>flight-business</module>
+        <module>flight-app</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <!-- Shared versions (spring-cloud, jjwt, lombok, resilience4j,
+             micrometer-tracing, logstash-logback) are inherited from
+             the flight-services parent POM. -->
+        <mybatis-plus.version>3.5.5</mybatis-plus.version>
+        <springdoc.version>2.6.0</springdoc.version>
+        <spring-statemachine.version>4.0.0</spring-statemachine.version>
+        <aws-sdk.version>2.25.0</aws-sdk.version>
+        <caffeine.version>3.1.8</caffeine.version>
+        <jacoco.version>0.8.12</jacoco.version>
+        <owasp-check.version>10.0.4</owasp-check.version>
+        <spotbugs.version>4.8.6.0</spotbugs.version>
+        <checkstyle.version>3.6.0</checkstyle.version>
+        <spotbugs-maven-plugin.version>4.8.6.0</spotbugs-maven-plugin.version>
+        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+        <!-- OpenTelemetry OTLP exporter (api-server specific) -->
+        <opentelemetry.version>1.38.0</opentelemetry.version>
+        <!-- gRPC & Protobuf (api-server specific) -->
+        <grpc.version>1.63.0</grpc.version>
+        <!-- SECURITY: Upgraded from 3.25.3 to 3.25.5 to fix CVE-2024-7254 (stack overflow DoS). -->
+        <protobuf.version>3.25.5</protobuf.version>
+        <grpc-spring-boot-starter.version>3.1.0.RELEASE</grpc-spring-boot-starter.version>
+        <os-maven-plugin.version>1.7.1</os-maven-plugin.version>
+        <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
+        <!-- SonarQube -->
+        <sonar.version>5.0.0.4389</sonar.version>
+        <sonar.projectKey>flight-booking-system</sonar.projectKey>
+        <sonar.projectName>Flight Booking System - API Server</sonar.projectName>
+        <sonar.sourceEncoding>UTF-8</sonar.sourceEncoding>
+        <sonar.java.source>17</sonar.java.source>
+        <!-- Exclude generated code and test configurations -->
+        <sonar.exclusions>**/target/generated-sources/**,**/target/generated-test-sources/**,**/*Application.java,**/*Config.java</sonar.exclusions>
+        <sonar.test.exclusions>**/test/**</sonar.test.exclusions>
+        <!-- Coverage exclusions -->
+        <sonar.coverage.exclusions>**/entity/**,**/dto/**,**/config/**,**/*Application.java,**/mapper/**</sonar.coverage.exclusions>
+        <!-- JaCoCo integration -->
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Spring Cloud, jjwt, resilience4j, micrometer-tracing,
+                 logstash-logback, lombok are inherited from the
+                 flight-services parent POM. -->
+
+            <!-- MyBatis-Plus -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- Swagger / OpenAPI -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+
+            <!-- Spring State Machine -->
+            <dependency>
+                <groupId>org.springframework.statemachine</groupId>
+                <artifactId>spring-statemachine-core</artifactId>
+                <version>${spring-statemachine.version}</version>
+            </dependency>
+
+            <!-- AWS S3 -->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>s3</artifactId>
+                <version>${aws-sdk.version}</version>
+            </dependency>
+
+            <!-- Caffeine Cache -->
+            <dependency>
+                <groupId>com.github.ben-manes.caffeine</groupId>
+                <artifactId>caffeine</artifactId>
+                <version>${caffeine.version}</version>
+            </dependency>
+
+            <!-- Apache Commons Pool2: required by Lettuce when Redis connection pooling is enabled -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-pool2</artifactId>
+                <version>2.12.0</version>
+            </dependency>
+
+            <!-- OpenTelemetry OTLP Exporter -->
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-exporter-otlp</artifactId>
+                <version>${opentelemetry.version}</version>
+            </dependency>
+
+            <!-- SendGrid Email -->
+            <dependency>
+                <groupId>com.sendgrid</groupId>
+                <artifactId>sendgrid-java</artifactId>
+                <version>4.10.1</version>
+            </dependency>
+
+            <!-- gRPC Server Starter (Spring Boot 3.x) -->
+            <dependency>
+                <groupId>net.devh</groupId>
+                <artifactId>grpc-server-spring-boot-starter</artifactId>
+                <version>${grpc-spring-boot-starter.version}</version>
+            </dependency>
+
+            <!-- Protobuf Java runtime (must match protoc compiler version) -->
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+
+            <!-- Internal modules -->
+            <dependency>
+                <groupId>com.flight</groupId>
+                <artifactId>flight-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.flight</groupId>
+                <artifactId>flight-security</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.flight</groupId>
+                <artifactId>flight-payment</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.flight</groupId>
+                <artifactId>flight-infra</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.flight</groupId>
+                <artifactId>flight-business</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <configuration>
+                        <excludes>
+                            <exclude>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>${jacoco.version}</version>
+                    <executions>
+                        <execution>
+                            <id>prepare-agent</id>
+                            <goals>
+                                <goal>prepare-agent</goal>
+                            </goals>
+                        </execution>
+                        <execution>
+                            <id>report</id>
+                            <phase>test</phase>
+                            <goals>
+                                <goal>report</goal>
+                            </goals>
+                        </execution>
+                        <!-- Enforce minimum coverage thresholds.
+
+                             The exclusion list used to say `com/flight/config/**`, which was
+                             wrong in two ways:
+
+                               1. It measured nothing at all in flight-infra. Every production
+                                  class in that module lives under com.flight.config, so the
+                                  gate analysed 0 classes and reported "All coverage checks
+                                  have been met" at 0% coverage (RiskControlService, the
+                                  rate-limit/risk engine, sat unmeasured at 73%).
+                               2. "Config" was not wiring. The same package holds
+                                  GlobalExceptionHandler, JwtAuthFilter, RequestSignatureFilter,
+                                  AuditAspect, SecurityConfig, OpenApiConfig and
+                                  RiskControlService, 7.4k instructions of security and
+                                  error-mapping logic that a blanket exclude hid from every
+                                  coverage number.
+
+                             So the excludes now name the wiring-only beans individually
+                             (plain @Bean declarations, property holders, one-shot initialisers)
+                             instead of trusting a package name. Anything with branches or
+                             business rules stays measured even when it is called "*Config".
+
+                             Remaining exclusions, all genuinely not unit-testable or generated:
+                               - dto/exception: pure data carriers
+                               - controller/grpc/event/mapper: exercised end-to-end by the
+                                 MockMvc and Playwright suites, not by unit tests
+                               - flight/**: protobuf-generated FlightSchedule* classes -->
+                        <execution>
+                            <id>check</id>
+                            <phase>verify</phase>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                            <configuration>
+                                <excludes>
+                                    <exclude>com/flight/dto/**</exclude>
+                                    <exclude>com/flight/exception/**</exclude>
+                                    <!-- Wiring-only config beans (no branches / no business rules). -->
+                                    <exclude>com/flight/config/AsyncConfig*</exclude>
+                                    <exclude>com/flight/config/CacheConfig*</exclude>
+                                    <exclude>com/flight/config/RedisConfig*</exclude>
+                                    <exclude>com/flight/config/RedissonConfig*</exclude>
+                                    <exclude>com/flight/config/WebMvcConfig*</exclude>
+                                    <exclude>com/flight/config/MyBatisPlusConfig*</exclude>
+                                    <exclude>com/flight/config/RestTemplateConfig*</exclude>
+                                    <exclude>com/flight/config/MetricsConfig*</exclude>
+                                    <exclude>com/flight/config/ResilienceConfig*</exclude>
+                                    <exclude>com/flight/config/SchedulingConfig*</exclude>
+                                    <exclude>com/flight/config/MethodSecurityConfig*</exclude>
+                                    <exclude>com/flight/config/FlightApiConfig*</exclude>
+                                    <exclude>com/flight/config/EmailConfig*</exclude>
+                                    <exclude>com/flight/config/RabbitConfig*</exclude>
+                                    <exclude>com/flight/config/GatewayConfig*</exclude>
+                                    <exclude>com/flight/config/ReadWriteDataSourceConfig*</exclude>
+                                    <exclude>com/flight/config/OpenApiConfig*</exclude>
+                                    <exclude>com/flight/config/ElasticsearchIndexInitializer*</exclude>
+                                    <exclude>com/flight/config/ElasticsearchSyncEndpoint*</exclude>
+                                    <exclude>com/flight/config/FlightPreloadEndpoint*</exclude>
+                                    <exclude>com/flight/config/WaitlistProperties*</exclude>
+                                </excludes>
+                                <rules>
+                                    <rule>
+                                        <element>BUNDLE</element>
+                                        <limits>
+                                            <limit>
+                                                <counter>INSTRUCTION</counter>
+                                                <value>COVEREDRATIO</value>
+                                                <minimum>0.50</minimum>
+                                            </limit>
+                                            <limit>
+                                                <counter>BRANCH</counter>
+                                                <value>COVEREDRATIO</value>
+                                                <minimum>0.50</minimum>
+                                            </limit>
+                                        </limits>
+                                    </rule>
+                                </rules>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>org.owasp</groupId>
+                    <artifactId>dependency-check-maven</artifactId>
+                    <version>${owasp-check.version}</version>
+                    <configuration>
+                        <failBuildOnCVSS>8</failBuildOnCVSS>
+                    </configuration>
+                </plugin>
+                <!-- OS detection for protobuf-maven-plugin -->
+                <plugin>
+                    <groupId>kr.motd.maven</groupId>
+                    <artifactId>os-maven-plugin</artifactId>
+                    <version>${os-maven-plugin.version}</version>
+                    <executions>
+                        <execution>
+                            <phase>initialize</phase>
+                            <goals>
+                                <goal>detect</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <!-- Protobuf compiler + gRPC code generator -->
+                <plugin>
+                    <groupId>org.xolstice.maven.plugins</groupId>
+                    <artifactId>protobuf-maven-plugin</artifactId>
+                    <version>${protobuf-maven-plugin.version}</version>
+                    <configuration>
+                        <protocArtifact>com.google.protobuf:protoc:${protobuf.version}:exe:${os.detected.classifier}</protocArtifact>
+                        <pluginId>grpc-java</pluginId>
+                        <pluginArtifact>io.grpc:protoc-gen-grpc-java:${grpc.version}:exe:${os.detected.classifier}</pluginArtifact>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>compile</goal>
+                                <goal>compile-custom</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <!-- SonarQube Scanner for Maven -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar.version}</version>
+                </plugin>
+
+                <!-- Explicitly register Lombok as an annotation processor so
+                     builds succeed even when javac does not auto-discover it
+                     from the classpath (observed on the current environment). -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <plugins>
+            <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-checkstyle-plugin</artifactId>
+                    <version>${maven-checkstyle-plugin.version}</version>
+                    <configuration>
+                        <configLocation>${maven.multiModuleProjectDirectory}/checkstyle.xml</configLocation>
+                        <encoding>UTF-8</encoding>
+                        <consoleOutput>true</consoleOutput>
+                        <violationSeverity>warning</violationSeverity>
+                        <!-- SECURITY: Enabled failOnViolation to enforce code style standards.
+                             Build will fail on Checkstyle violations. -->
+                        <failOnViolation>true</failOnViolation>
+                        <!-- Only scan hand-written source directories; exclude
+                             auto-generated protobuf/gRPC sources under
+                             target/generated-sources/ which cannot be
+                             reformatted and would produce ~1400 false positives. -->
+                        <sourceDirectories>
+                            <sourceDirectory>${project.basedir}/src/main/java</sourceDirectory>
+                        </sourceDirectories>
+                        <testSourceDirectories>
+                            <testSourceDirectory>${project.basedir}/src/test/java</testSourceDirectory>
+                        </testSourceDirectories>
+                    </configuration>
+                <executions>
+                    <execution>
+                        <id>checkstyle-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>${spotbugs-maven-plugin.version}</version>
+                <configuration>
+                    <excludeFilterFile>${maven.multiModuleProjectDirectory}/spotbugs-exclude.xml</excludeFilterFile>
+                    <!-- SECURITY: Enabled failOnError to enforce static analysis.
+                         Build will fail on SpotBugs findings. -->
+                    <failOnError>true</failOnError>
+                    <htmlOutput>true</htmlOutput>
+                    <xmlOutput>true</xmlOutput>
+                    <effort>Max</effort>
+                    <threshold>Low</threshold>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotbugs-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- JaCoCo for code coverage (required by SonarQube) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

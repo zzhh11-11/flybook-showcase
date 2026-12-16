@@ -1,0 +1,158 @@
+/* ── Passenger Card ── */
+
+.card {
+  position: relative;
+  border-radius: 12px !important;
+  border: 1px solid #E2E8F0 !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  background: #FFFFFF !important;
+  cursor: default;
+}
+
+.card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.cardClickable {
+  cursor: pointer;
+}
+
+.cardClickable:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.1);
+}
+
+.cardSelected {
+  border-color: #4F46E5 !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15), 0 4px 14px rgba(79, 70, 229, 0.1) !important;
+}
+
+.card :global(.ant-card-body) {
+  padding: 16px 20px;
+}
+
+/* ── Content layout ── */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nameText {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.4;
+}
+
+.ticketTypeTag {
+  border-radius: 12px !important;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px !important;
+  padding: 0 10px !important;
+  margin: 0;
+  border: none !important;
+}
+
+.tagAdult {
+  background: #EEF2FF !important;
+  color: #4F46E5 !important;
+}
+
+.tagChild {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+}
+
+.tagInfant {
+  background: #EDE9FE !important;
+  color: #7C3AED !important;
+}
+
+/* ── Info fields ── */
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.fieldLabel {
+  color: #64748B;
+  font-size: 12px;
+  min-width: 56px;
+  flex-shrink: 0;
+}
+
+.fieldValue {
+  color: #475569;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  letter-spacing: 0.3px;
+}
+
+/* ── Actions ── */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.deleteBtn {
+  color: #64748B !important;
+  font-size: 13px;
+  padding: 2px 8px !important;
+  height: 28px !important;
+}
+
+.deleteBtn:hover {
+  color: #EF4444 !important;
+  background: #FEE2E2 !important;
+}
+
+.editBtn {
+  color: #64748B !important;
+  font-size: 13px;
+  padding: 2px 8px !important;
+  height: 28px !important;
+}
+
+.editBtn:hover {
+  color: #4F46E5 !important;
+  background: #EEF2FF !important;
+}
+
+/* ── Selected indicator ── */
+
+.selectedBadge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4F46E5;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}

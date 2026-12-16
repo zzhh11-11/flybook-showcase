@@ -1,0 +1,50 @@
+.backToTop {
+  position: fixed;
+  right: 24px;
+  bottom: 90px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--fb-tide);
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(20px) scale(0.9);
+  transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+  pointer-events: none;
+}
+
+.backToTopVisible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.backToTop:hover {
+  background: #007583;
+  color: #FFFFFF;
+  border-color: #007583;
+  box-shadow: 0 8px 24px rgba(0, 117, 131, 0.22);
+  transform: translateY(-2px);
+}
+
+.backToTop:active {
+  transform: translateY(0) scale(0.95);
+}
+
+@media (max-width: 768px) {
+  .backToTop {
+    right: 16px;
+    bottom: 72px;
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+}

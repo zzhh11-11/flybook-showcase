@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="api-gateway"/>
+
+    <!-- Use \x7D for the closing brace. Logback substitution truncates a literal
+         closing brace before passing a character class to java.util.regex. -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>trace_id</includeMdcKeyName>
+            <includeMdcKeyName>user_id</includeMdcKeyName>
+            <customFields>{"service":"${appName}"}</customFields>
+            <timeZone>Asia/Shanghai</timeZone>
+            <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                <!-- defaultMask 是"匹配到但未指定替换"时的兜底掩码，库默认值正是 8 个星号。
+                     原配置误把 valueMask 当作"按字段名匹配"使用（写了 key 子元素），
+                     而该元素在 logstash-logback-encoder 中匹配的是【值的正则】：
+                     key 被忽略、value 为 .* ，于是每一个字符串值都被套上兜底掩码，
+                     整条日志（含 @timestamp / message / logger_name）全部不可读，
+                     导致网关任何故障都无法诊断。
+                     现改为 valueMasker + 正则局部替换：只盖住密钥片段，其余内容保持可读。
+                     该写法与 api-server 的 logback-spring.xml 一致，已验证可启动。 -->
+                <defaultMask>***</defaultMask>
+                <valueMasker class="com.flight.gateway.log.RegexFieldValueMasker">
+                    <pattern>(?i)("?(?:access_token|refresh_token|accessToken|refreshToken|token|password|oldPassword|newPassword|Authorization|X-Signature)"?\s*[:=]\s*"?)(?:(?:Bearer|Basic)\s+)?([^",\s\x7D]+)</pattern>
+                    <replacement>$1***</replacement>
+                </valueMasker>
+                <valueMasker class="com.flight.gateway.log.RegexFieldValueMasker">
+                    <pattern>(?i)(Bearer\s+)[A-Za-z0-9._\-]+</pattern>
+                    <replacement>$1***</replacement>
+                </valueMasker>
+            </jsonGeneratorDecorator>
+        </encoder>
+    </appender>
+
+    <!-- File Appender for JSON logs (ELK compatible) -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/${appName}.json</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/${appName}.%d{yyyy-MM-dd}.%i.json.gz</fileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>3GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>trace_id</includeMdcKeyName>
+            <includeMdcKeyName>user_id</includeMdcKeyName>
+            <customFields>{"service":"${appName}"}</customFields>
+            <timeZone>Asia/Shanghai</timeZone>
+            <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                <!-- defaultMask 是"匹配到但未指定替换"时的兜底掩码，库默认值正是 8 个星号。
+                     原配置误把 valueMask 当作"按字段名匹配"使用（写了 key 子元素），
+                     而该元素在 logstash-logback-encoder 中匹配的是【值的正则】：
+                     key 被忽略、value 为 .* ，于是每一个字符串值都被套上兜底掩码，
+                     整条日志（含 @timestamp / message / logger_name）全部不可读，
+                     导致网关任何故障都无法诊断。
+                     现改为 valueMasker + 正则局部替换：只盖住密钥片段，其余内容保持可读。
+                     该写法与 api-server 的 logback-spring.xml 一致，已验证可启动。 -->
+                <defaultMask>***</defaultMask>
+                <valueMasker class="com.flight.gateway.log.RegexFieldValueMasker">
+                    <pattern>(?i)("?(?:access_token|refresh_token|accessToken|refreshToken|token|password|oldPassword|newPassword|Authorization|X-Signature)"?\s*[:=]\s*"?)(?:(?:Bearer|Basic)\s+)?([^",\s\x7D]+)</pattern>
+                    <replacement>$1***</replacement>
+                </valueMasker>
+                <valueMasker class="com.flight.gateway.log.RegexFieldValueMasker">
+                    <pattern>(?i)(Bearer\s+)[A-Za-z0-9._\-]+</pattern>
+                    <replacement>$1***</replacement>
+                </valueMasker>
+            </jsonGeneratorDecorator>
+        </encoder>
+    </appender>
+
+    <!-- Async Appender for better performance -->
+    <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="FILE"/>
+        <queueSize>512</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <neverBlock>true</neverBlock>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC_FILE"/>
+    </root>
+</configuration>
