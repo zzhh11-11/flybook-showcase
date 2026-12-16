@@ -16,7 +16,7 @@ npm run test:demo
 
 ## GitHub Actions
 
-[Verify showcase](../../../.github/workflows/verify.yml) 在推送到 main、提交拉取请求或手动触发时执行。独立的 playwright 任务在临时 Ubuntu 环境中构建前端、网关和后端，同时启动 Nginx、MySQL、Redis、RabbitMQ。访客用例无须 AI 服务、对象存储或外部密钥。
+[Verify showcase](../../../.github/workflows/verify.yml) 在推送到 main、提交拉取请求或手动触发时执行。独立的 playwright 任务在临时 Ubuntu 环境中启动默认的 8 个服务。后端健康检查依赖本地 FastAPI 服务。访客用例无需外部模型密钥或对象存储。
 
 工作流等待后台生成演示班次，通过站点确认京沪有余票，再运行 11 项 Chromium 页面测试和 5 项接口测试。任务摘要列出通过、失败、跳过和重试后通过的数量。少于 16 项通过或出现失败、跳过、重试后通过，任务都会失败。运行结束后清理本次创建的容器和数据卷。
 

@@ -68,10 +68,13 @@ jobs:
         run: |
           npm ci --legacy-peer-deps
           npx playwright install --with-deps --only-shell chromium
-      - name: Start the booking stack
+      - name: Build the showcase images
         run: |
           python3 flybook.py init
-          docker compose --env-file .env up --build -d --wait --wait-timeout 900 frontend backend
+          docker compose --env-file .env build
+      - name: Start all eight services
+        # The Spring Boot health check also requires the local FastAPI service.
+        run: docker compose --env-file .env up --no-build -d --wait --wait-timeout 360
       - name: Wait for route data and confirm availability
         timeout-minutes: 8
         run: |
