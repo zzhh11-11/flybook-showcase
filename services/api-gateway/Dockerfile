@@ -22,7 +22,8 @@ RUN apk add --no-cache maven
 # Install the parent POM first because api-gateway inherits from flight-services.
 # When built from the services/ context, ./pom.xml is the parent POM.
 COPY pom.xml /tmp/parent-pom.xml
-RUN mvn -q install:install-file \
+RUN --mount=type=secret,id=maven_settings,target=/root/.m2/settings.xml \
+    mvn -ntp -q install:install-file \
       -Dfile=/tmp/parent-pom.xml \
       -DgroupId=com.flight -DartifactId=flight-services -Dversion=1.0.0-SNAPSHOT -Dpackaging=pom \
  && rm -f /tmp/parent-pom.xml
@@ -30,11 +31,13 @@ RUN mvn -q install:install-file \
 # [Req 2] Copy the module POM first -> dependency-download layer is cached and
 # reused unless the POM changes (source edits won't invalidate it).
 COPY api-gateway/pom.xml .
-RUN mvn dependency:go-offline -B
+RUN --mount=type=secret,id=maven_settings,target=/root/.m2/settings.xml \
+    mvn -ntp dependency:go-offline -B
 
 # Copy source and build.
 COPY api-gateway/src ./src
-RUN mvn package -DskipTests -B
+RUN --mount=type=secret,id=maven_settings,target=/root/.m2/settings.xml \
+    mvn -ntp package -DskipTests -B
 
 # ----------------------------------------------------------------------------
 # Stage 2: Runtime

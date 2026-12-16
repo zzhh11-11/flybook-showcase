@@ -16,7 +16,8 @@ WORKDIR /app
 # Preserve the parent and module layout so relativePath works without install:install-file.
 COPY pom.xml ./
 COPY api-server/ ./api-server/
-RUN --mount=type=cache,id=flybook-maven,target=/root/.m2/repository \
+RUN --mount=type=secret,id=maven_settings,target=/root/.m2/settings.xml \
+    --mount=type=cache,id=flybook-maven,target=/root/.m2/repository \
     mvn -B -ntp -f api-server/pom.xml -Dmaven.test.skip=true -Dspotbugs.skip=true -Dcheckstyle.skip=true package
 
 FROM eclipse-temurin:17.0.13_11-jre-jammy AS runtime

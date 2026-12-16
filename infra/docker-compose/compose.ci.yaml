@@ -1,0 +1,12 @@
+# Make the CI mirror available only to Maven build steps, never to runtime images.
+services:
+  backend:
+    build:
+      secrets: [maven_settings]
+  api-gateway-1:
+    build:
+      secrets: [maven_settings]
+
+secrets:
+  maven_settings:
+    file: ../../.github/maven-settings.xml
