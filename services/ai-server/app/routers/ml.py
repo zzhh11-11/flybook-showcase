@@ -28,7 +28,7 @@ import time
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import (
     settings,
@@ -1031,6 +1031,10 @@ class PricePredictRequest(BaseModel):
 
 class PricePredictResponse(BaseModel):
     """Response for price prediction."""
+
+    # Pydantic 2.9 reserves all model_ names. Use the 2.10+ prefixes for this API field.
+    model_config = ConfigDict(protected_namespaces=("model_validate", "model_dump"))
+
     route: str
     airline: str
     aircraft: str
