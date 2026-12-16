@@ -87,7 +87,7 @@ const FlightCard: React.FC<FlightCardProps> = ({ flight: rawFlight, recommend, c
           <div className={styles.compareBar} onClick={(e) => e.stopPropagation()} role="presentation">
             <Checkbox
               checked={compareSelected}
-              disabled={compareDisabled}
+              disabled={isCancelled || compareDisabled}
               onChange={(e) => onCompareToggle?.(rawFlight, e.target.checked)}
               aria-label={t('flight.addToCompare')}
             >

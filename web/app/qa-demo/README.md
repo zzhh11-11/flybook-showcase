@@ -52,5 +52,5 @@ mvn -B "-Dtest=OrderAmountSemanticsTest,OrderStatsServiceAmountTest,OrderService
 
 ```sh
 # 精简版
-npm test -- bookingWindow.test.ts FareWeek.test.tsx BookingPanel.test.tsx flights.test.ts orderSpending.test.ts
+npm test -- bookingWindow.test.ts FareWeek.test.tsx BookingPanel.test.tsx FlightCard.test.tsx flights.test.ts orderSpending.test.ts
 ```
